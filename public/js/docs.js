@@ -377,7 +377,8 @@
     };
     navEl.innerHTML = [
       link("overview", "Roadmap"),
-      link("accommodation", "01 · Accommodation"),
+      link("accommodation", "28 · Accommodation"),
+      link("books-and-reading-habits", "29 · Books & Reading"),
     ].join("");
   } else if (navEl) {
     navEl.innerHTML = [

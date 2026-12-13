@@ -236,8 +236,8 @@ window.IELTS_SPEAKING_ROADMAP = {
           "n": 29,
           "title": "Lesson 29: Books And Reading Habits",
           "label": "Books And Reading Habits",
-          "href": "https://tuhoc.dolenglish.vn/blog/books-and-reading-habits-bai-mau-sample-ielts-speaking-part-1",
-          "external": true,
+          "href": "books-and-reading-habits/",
+          "external": false,
           "kind": "topic",
           "sourceId": "SP0039"
         },

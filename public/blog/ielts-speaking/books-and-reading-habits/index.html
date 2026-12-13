@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IELTS Speaking · Books And Reading Habits — 5 bước — Hieu Nguyen</title>
+  <meta name="description" content="IELTS Speaking Part 1 Books And Reading Habits — workflow 5 bước: framework, vocab, scaffold, phát âm, mock + chấm trên trang / copy prompt.">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../css/docs.css?v=ielts10">
+  <link rel="stylesheet" href="../../../css/ielts-speaking.css?v=ielts10">
+</head>
+<body class="docs ielts-dol-light">
+  <header class="docs-topbar">
+    <button class="docs-menu-btn" id="docsMenuBtn" type="button">menu</button>
+    <a class="docs-brand" href="../../../"><span>✦</span> The Quiet Corner <span>✦</span></a>
+    <nav class="docs-series">
+      <a href="../../web-security/">DevSecOps</a>
+      <a href="../../kubestronaut/">Kubestronaut</a>
+      <a href="../../career-roadmap/">Career</a>
+      <a href="../../english/">English</a>
+      <a class="active" href="../">IELTS Speaking</a>
+      <a href="../../hsk/">HSK</a>
+      <a href="../../tech-hub/">Tech Hub</a>
+    </nav>
+    <span class="docs-topbar-spacer"></span>
+    <a class="docs-top-link" href="../../../#blogs">blogs</a>
+  </header>
+  <div class="docs-shell">
+    <aside class="docs-sidebar" id="docsSidebar" data-nav="ielts-speaking" data-docs-root="../" data-active="books-and-reading-habits">
+      <div class="docs-nav-label">IELTS Speaking</div>
+      <ul class="docs-nav" id="docsNav"></ul>
+    </aside>
+    <article class="docs-main">
+      <div class="docs-breadcrumb">
+        <a href="../../../">Home</a>
+        <span>›</span>
+        <a href="../../../#blogs">Blogs</a>
+        <span>›</span>
+        <a href="../">IELTS Speaking</a>
+        <span>›</span>
+        <span>Books And Reading Habits</span>
+      </div>
+
+      <div class="vocab-topic-hero">
+        <div class="vocab-topic-card__img ielts-hero-icon" aria-hidden="true">📚</div>
+        <div>
+          <h1>Part 1 · Books And Reading Habits</h1>
+          <p class="lede">
+            Lesson <strong>29</strong> trên roadmap · <strong>5 bước</strong>: framework → vocab → ghép câu → phát âm → mock.
+            Có <strong>Chấm trên trang</strong> (Groq) + fallback copy prompt.
+          </p>
+          <div class="docs-meta">
+            <span><strong>Questions:</strong> 8</span>
+            <span><strong>Vocab:</strong> 10</span>
+            <span><strong>Roadmap:</strong> L29</span>
+          </div>
+          <p class="ielts-credit">
+            Nguồn ôn cá nhân:
+            <a href="https://tuhoc.dolenglish.vn/blog/books-and-reading-habits-bai-mau-sample-ielts-speaking-part-1" target="_blank" rel="noopener">DOL · Books And Reading Habits</a>
+            · Framework: IELTS/SPEAKING lesson-*.md
+          </p>
+        </div>
+      </div>
+
+      <nav class="ielts-jump" aria-label="5 bước">
+        <a href="#step1">1 · Framework</a>
+        <a href="#step2">2 · Vocab</a>
+        <a href="#step3">3 · Ghép câu</a>
+        <a href="#step4">4 · Phát âm</a>
+        <a href="#step5">5 · Mock</a>
+      </nav>
+
+      <section class="ielts-step" id="step1">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">1</div>
+          <div>
+            <h2>Framework — map câu hỏi</h2>
+            <p class="lede-mini">Ôn khung sẵn (YN / Prefer / Past / Frequency…). Chỉ nhìn sườn, chưa viết đầy đủ.</p>
+          </div>
+        </div>
+        <div id="ieltsStep1Body"></div>
+      </section>
+
+      <section class="ielts-step" id="step2">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">2</div>
+          <div>
+            <h2>Từ vựng — học thuộc trước</h2>
+            <p class="lede-mini">Thuộc phrase + example. Copy TSV → Quizlet. Quiz tự kiểm trước khi sang bước 3.</p>
+          </div>
+        </div>
+        <div class="ielts-actions">
+          <button type="button" class="ielts-btn primary" id="btnQuizletTsv">Copy TSV → Quizlet</button>
+          <button type="button" class="ielts-btn" id="btnQuizReveal">Hiện đáp án quiz</button>
+        </div>
+        <div class="ielts-vocab-list" id="ieltsVocabList"></div>
+        <h3 style="margin-top:1.25rem;font-size:1rem;">Quiz nhanh (VI → EN)</h3>
+        <div class="ielts-quiz" id="ieltsQuiz"></div>
+      </section>
+
+      <section class="ielts-step" id="step3">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">3</div>
+          <div>
+            <h2>Ghép câu — điền sườn</h2>
+            <p class="lede-mini">Điền Answer / Reason / Example (gõ hoặc <strong>mic</strong>). <strong>Chấm trên trang</strong> hoặc copy prompt nếu hết rate limit.</p>
+          </div>
+        </div>
+        <div id="ieltsStep3Body"></div>
+      </section>
+
+      <section class="ielts-step" id="step4">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">4</div>
+          <div>
+            <h2>Phát âm — 5 từ trọng tâm</h2>
+            <p class="lede-mini">Tập âm khó (~10 phút). Ghi chú sau khi nghe lại, copy prompt nhờ AI giải thích.</p>
+          </div>
+        </div>
+        <ol class="ielts-muted" style="margin:0.5rem 0 1rem;padding-left:1.2rem;font-size:0.9rem;">
+          <li>Nghe mẫu → mimic → ghi âm → nghe lại.</li>
+          <li>Chú ý: /θ/ (themes), /ʒ/ (visually), stress unwind.</li>
+          <li>Nói 3 câu ngắn dùng vocab chủ đề.</li>
+        </ol>
+        <div class="ielts-pron-grid" id="ieltsPronList"></div>
+        <div class="ielts-fields" style="margin-top:12px;">
+          <label>Ghi chú phát âm của bạn (sau khi nghe lại)</label>
+          <textarea id="ieltsPronNotes" placeholder="VD: themes đọc thành /tiːmz/; quên stress ở unwind…"></textarea>
+        </div>
+        <div class="ielts-actions">
+          <button type="button" class="ielts-btn primary" id="btnPronPrompt">Tạo + copy prompt phát âm</button>
+        </div>
+        <div class="ielts-prompt-box" id="ieltsPronPromptBox" hidden></div>
+      </section>
+
+      <section class="ielts-step" id="step5">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">5</div>
+          <div>
+            <h2>Mock test — nói thật rồi chấm</h2>
+            <p class="lede-mini">~20–30 giây/câu → transcript → <strong>Chấm trên trang</strong> hoặc copy prompt mock.</p>
+          </div>
+        </div>
+        <ul class="ielts-mock-list" id="ieltsMockList"></ul>
+        <div class="ielts-fields">
+          <label>Transcript / câu trả lời đã nói (dán cả set)</label>
+          <textarea id="ieltsMockTranscript" style="min-height:140px" placeholder="Q1: …&#10;Q2: …"></textarea>
+        </div>
+        <div class="ielts-actions">
+          <button type="button" class="ielts-btn primary" id="btnMockScore">Chấm trên trang</button>
+          <button type="button" class="ielts-btn" id="btnMockPrompt">Tạo + copy prompt mock</button>
+        </div>
+        <div class="ielts-score-panel" id="ieltsMockScorePanel" hidden></div>
+        <div class="ielts-prompt-box" id="ieltsMockPromptBox" hidden></div>
+      </section>
+
+      <p class="ielts-credit" style="margin-bottom:3rem;">
+        Roadmap Lesson 29 · Tiếp theo: skill <code>ielts-speaking-lesson-blog</code> cho topic Part 1 kế tiếp.
+      </p>
+    </article>
+  </div>
+
+  <script src="../../../js/ielts-stt-config.js"></script>
+  <script src="./data.js"></script>
+  <script src="../../../js/docs.js"></script>
+  <script src="../../../js/ielts-speaking.js?v=ielts10"></script>
+</body>
+</html>
