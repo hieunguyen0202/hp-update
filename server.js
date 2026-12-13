@@ -46,11 +46,34 @@ app.get('/api/stt/status', (_req, res) => {
   res.json({
     ok: true,
     available: Boolean(provider),
+    scoreAvailable: Boolean(GROQ_API_KEY),
     provider,
     hint: provider
       ? 'Whisper STT ready (better with non-native accents)'
       : 'Set GROQ_API_KEY or OPENAI_API_KEY for Whisper; otherwise browser Web Speech fallback',
   });
+});
+
+/**
+ * IELTS Speaking score via Groq chat (same key as Whisper).
+ * Body: { mode: 'step3'|'mock', transcript, topic?, question?, frameworkId?, mustUse?, questions? }
+ */
+app.post('/api/score', async (req, res) => {
+  if (!GROQ_API_KEY) {
+    return res.status(503).json({
+      ok: false,
+      error: 'Score not configured. Set GROQ_API_KEY.',
+    });
+  }
+  try {
+    const { runGroqScore } = await import('./workers/ielts-stt/src/score.mjs');
+    const out = await runGroqScore(GROQ_API_KEY, req.body || {});
+    if (!out.ok) return res.status(out.status).json({ ok: false, error: out.error });
+    return res.json({ ok: true, provider: out.provider, model: out.model, ...out.result });
+  } catch (err) {
+    console.error('[score]', err?.message || err);
+    return res.status(502).json({ ok: false, error: err?.message || 'Score failed' });
+  }
 });
 
 /**

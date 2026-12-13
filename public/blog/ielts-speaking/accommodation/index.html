@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../../css/docs.css?v=ielts6">
-  <link rel="stylesheet" href="../../../css/ielts-speaking.css?v=ielts6">
+  <link rel="stylesheet" href="../../../css/ielts-speaking.css?v=ielts9">
 </head>
 <body class="docs ielts-dol-light">
   <header class="docs-topbar">
@@ -109,7 +109,7 @@
           <div class="ielts-step__num">3</div>
           <div>
             <h2>Ghép câu — điền sườn</h2>
-            <p class="lede-mini">Điền Answer / Reason / Example (gõ hoặc <strong>bấm mic</strong>) theo framework bước 1 + vocab bước 2. Bấm <strong>Tạo + copy prompt chấm</strong> rồi dán sang AI bất kỳ.</p>
+            <p class="lede-mini">Điền Answer / Reason / Example (gõ hoặc <strong>bấm mic</strong>). Bấm <strong>Chấm trên trang</strong> (Groq free) để xem lỗi highlight → sửa; nếu hết rate limit thì dùng <strong>Tạo + copy prompt</strong>.</p>
           </div>
         </div>
         <div id="ieltsStep3Body"></div>
@@ -146,7 +146,7 @@
           <div class="ielts-step__num">5</div>
           <div>
             <h2>Mock test — nói thật rồi chấm</h2>
-            <p class="lede-mini">Trả lời nói ~20–30 giây/câu. Tick xong từng câu, gõ hoặc <strong>mic</strong> để transcript vào ô dưới, copy prompt mock để AI chấm cả set.</p>
+            <p class="lede-mini">Trả lời nói ~20–30 giây/câu. Tick xong, gõ/<strong>mic</strong> transcript → <strong>Chấm trên trang</strong>. Hết rate limit thì dùng <strong>Tạo + copy prompt mock</strong>.</p>
           </div>
         </div>
         <ul class="ielts-mock-list" id="ieltsMockList"></ul>
@@ -155,8 +155,10 @@
           <textarea id="ieltsMockTranscript" style="min-height:140px" placeholder="Q1: …&#10;Q2: …"></textarea>
         </div>
         <div class="ielts-actions">
-          <button type="button" class="ielts-btn primary" id="btnMockPrompt">Tạo + copy prompt mock</button>
+          <button type="button" class="ielts-btn primary" id="btnMockScore">Chấm trên trang</button>
+          <button type="button" class="ielts-btn" id="btnMockPrompt">Tạo + copy prompt mock</button>
         </div>
+        <div class="ielts-score-panel" id="ieltsMockScorePanel" hidden></div>
         <div class="ielts-prompt-box" id="ieltsMockPromptBox" hidden></div>
       </section>
 
@@ -169,6 +171,6 @@
   <script src="../../../js/ielts-stt-config.js"></script>
   <script src="./data.js"></script>
   <script src="../../../js/docs.js"></script>
-  <script src="../../../js/ielts-speaking.js?v=ielts8"></script>
+  <script src="../../../js/ielts-speaking.js?v=ielts9"></script>
 </body>
 </html>

@@ -76,6 +76,10 @@ Kiểm tra Worker (không lộ key):
 
 ```bash
 curl -s https://ielts-stt.<subdomain>.workers.dev/api/stt/status
+# On-page IELTS score (same GROQ_API_KEY → Groq Llama chat)
+curl -s -X POST https://ielts-stt.<subdomain>.workers.dev/api/score \
+  -H 'Content-Type: application/json' \
+  -d '{"mode":"step3","transcript":"I living in a flat.","question":"Where do you live?"}'
 ```
 
 Kỳ vọng:

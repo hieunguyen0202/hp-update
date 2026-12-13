@@ -47,6 +47,118 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
+  const TYPE_LABEL = {
+    grammar: "Ngữ pháp",
+    syntax: "Cú pháp",
+    structure: "Cấu trúc",
+    vocab: "Từ vựng",
+  };
+
+  const annotateWithFixes = (transcript, fixes) => {
+    let html = esc(transcript);
+    const list = (fixes || [])
+      .filter((f) => f?.wrong && f?.correct)
+      .slice()
+      .sort((a, b) => String(b.wrong).length - String(a.wrong).length);
+    for (const f of list) {
+      const needle = esc(f.wrong);
+      const idx = html.indexOf(needle);
+      if (idx < 0) continue;
+      const type = TYPE_LABEL[f.type] ? f.type : "grammar";
+      const repl =
+        `<mark class="ielts-fix-wrong ielts-fix--${type}" title="${esc(TYPE_LABEL[type] || type)}">${needle}</mark>` +
+        `<span class="ielts-fix-arrow" aria-hidden="true"> → </span>` +
+        `<span class="ielts-fix-ok">${esc(f.correct)}</span>`;
+      html = html.slice(0, idx) + repl + html.slice(idx + needle.length);
+    }
+    return html;
+  };
+
+  const renderScorePanel = (panel, data, transcript) => {
+    if (!panel) return;
+    const fixes = data?.fixes || [];
+    const scores = data?.scores || {};
+    const scoreBits = ["fluency", "vocab", "grammar", "structure"]
+      .filter((k) => scores[k] != null)
+      .map((k) => `${k}: ${esc(scores[k])}/5`)
+      .join(" · ");
+    const fixList = fixes
+      .map((f) => {
+        const label = TYPE_LABEL[f.type] || f.type || "Lỗi";
+        return `<li>
+          <span class="ielts-fix-tag ielts-fix--${esc(f.type || "grammar")}">${esc(label)}</span>
+          <mark class="ielts-fix-wrong">${esc(f.wrong)}</mark>
+          <span class="ielts-fix-arrow">→</span>
+          <span class="ielts-fix-ok">${esc(f.correct)}</span>
+          ${f.noteVi ? `<div class="ielts-fix-note">${esc(f.noteVi)}</div>` : ""}
+        </li>`;
+      })
+      .join("");
+
+    panel.hidden = false;
+    panel.innerHTML = `
+      <div class="ielts-score-head">
+        <strong>Kết quả chấm${data?.bandEstimate ? ` · ~band ${esc(data.bandEstimate)}` : ""}</strong>
+        ${data?.model ? `<span class="ielts-muted"> · ${esc(data.model)}</span>` : ""}
+      </div>
+      ${data?.summaryVi ? `<p class="ielts-score-summary">${esc(data.summaryVi)}</p>` : ""}
+      ${scoreBits ? `<p class="ielts-score-metrics ielts-muted">${scoreBits}</p>` : ""}
+      <div class="ielts-score-annotated">
+        <div class="ielts-score-label">Transcript (highlight lỗi → sửa)</div>
+        <div class="ielts-score-body">${annotateWithFixes(transcript, fixes) || esc(transcript)}</div>
+      </div>
+      ${
+        fixList
+          ? `<ol class="ielts-fix-list">${fixList}</ol>`
+          : `<p class="ielts-muted">Không thấy lỗi lớn — ổn để luyện tiếp.</p>`
+      }
+      ${
+        data?.improvedEn
+          ? `<div class="ielts-score-improved"><div class="ielts-score-label">Bản cải thiện (giữ ý bạn)</div><p>${esc(data.improvedEn)}</p></div>`
+          : ""
+      }
+      ${
+        (data?.strengthsVi || []).length
+          ? `<div class="ielts-score-label">Điểm mạnh</div><ul>${data.strengthsVi.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`
+          : ""
+      }
+      ${
+        (data?.improvementsVi || []).length
+          ? `<div class="ielts-score-label">Cải thiện</div><ul>${data.improvementsVi.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`
+          : ""
+      }
+    `;
+  };
+
+  const callScoreApi = async (payload) => {
+    const res = await fetch(sttUrl("/api/score"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.ok) {
+      const err = new Error(data?.error || `Score failed (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  };
+
+  const withScoreBusy = async (btn, work) => {
+    const old = btn.textContent;
+    btn.disabled = true;
+    btn.classList.add("is-busy");
+    btn.textContent = "Đang chấm…";
+    try {
+      await work();
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove("is-busy");
+      btn.textContent = old;
+    }
+  };
+
   const MIC_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
   const PLAY_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
 
@@ -536,8 +648,10 @@
           </div>
           <div class="ielts-actions">
             <button type="button" class="ielts-btn" data-act="build">Ghép câu</button>
-            <button type="button" class="ielts-btn primary" data-act="prompt">Tạo + copy prompt chấm</button>
+            <button type="button" class="ielts-btn primary" data-act="score">Chấm trên trang</button>
+            <button type="button" class="ielts-btn" data-act="prompt">Tạo + copy prompt chấm</button>
           </div>
+          <div class="ielts-score-panel" data-score-panel hidden></div>
           <div class="ielts-preview" data-preview hidden></div>
         </section>`;
       })
@@ -586,7 +700,7 @@ Reply in Vietnamese explanations + English rewrite.`;
       if (block) saveBlock(block);
     });
 
-    step3Root.addEventListener("click", (e) => {
+    step3Root.addEventListener("click", async (e) => {
       const btn = e.target.closest("button[data-act]");
       if (!btn) return;
       const block = btn.closest(".ielts-q-block");
@@ -594,6 +708,7 @@ Reply in Vietnamese explanations + English rewrite.`;
       saveBlock(block);
       const full = buildAnswer(block);
       const preview = block.querySelector("[data-preview]");
+      const scorePanel = block.querySelector("[data-score-panel]");
       if (btn.dataset.act === "build") {
         preview.hidden = false;
         preview.textContent = full || "(Chưa nhập gì)";
@@ -607,6 +722,35 @@ Reply in Vietnamese explanations + English rewrite.`;
         preview.hidden = false;
         preview.textContent = prompt;
         copyText(prompt, btn);
+      } else if (btn.dataset.act === "score") {
+        if (!full) {
+          scorePanel.hidden = false;
+          scorePanel.innerHTML = `<p class="ielts-score-error">Hãy điền ít nhất một phần trước khi chấm.</p>`;
+          return;
+        }
+        await withScoreBusy(btn, async () => {
+          try {
+            const data = await callScoreApi({
+              mode: "step3",
+              topic: `${lesson.meta.title} (${lesson.meta.titleVi || ""})`,
+              question: q.text,
+              frameworkId: q.frameworkId,
+              mustUse: q.mustUse || [],
+              transcript: full,
+            });
+            renderScorePanel(scorePanel, data, full);
+          } catch (err) {
+            const rate = err?.status === 429;
+            scorePanel.hidden = false;
+            scorePanel.innerHTML = `<p class="ielts-score-error">${esc(
+              err?.message || "Chấm thất bại"
+            )}${
+              rate
+                ? " — hãy dùng nút <strong>Tạo + copy prompt chấm</strong> bên cạnh."
+                : " Nếu Worker chưa deploy / hết quota, dùng <strong>Tạo + copy prompt</strong>."
+            }</p>`;
+          }
+        });
       }
     });
   }
@@ -714,6 +858,7 @@ Then:
 1. Top 3 strengths
 2. Top 3 improvements (actionable)
 3. One rewritten model answer for the weakest question (keep candidate's facts)
+For each major error, show: wrong phrase → corrected phrase.
 Reply in Vietnamese for feedback; keep rewritten answers in English.`;
     const box = document.getElementById("ieltsMockPromptBox");
     if (box) {
@@ -721,6 +866,40 @@ Reply in Vietnamese for feedback; keep rewritten answers in English.`;
       box.textContent = prompt;
     }
     copyText(prompt, e.currentTarget);
+  });
+
+  document.getElementById("btnMockScore")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const transcript = document.getElementById("ieltsMockTranscript")?.value.trim() || "";
+    const panel = document.getElementById("ieltsMockScorePanel");
+    if (!transcript) {
+      if (panel) {
+        panel.hidden = false;
+        panel.innerHTML = `<p class="ielts-score-error">Hãy nhập / mic transcript trước khi chấm.</p>`;
+      }
+      return;
+    }
+    await withScoreBusy(btn, async () => {
+      try {
+        const data = await callScoreApi({
+          mode: "mock",
+          topic: `${lesson.meta.title} (${lesson.meta.titleVi || ""})`,
+          questions: lesson.questions.map((q) => q.text),
+          transcript,
+        });
+        renderScorePanel(panel, data, transcript);
+      } catch (err) {
+        const rate = err?.status === 429;
+        if (panel) {
+          panel.hidden = false;
+          panel.innerHTML = `<p class="ielts-score-error">${esc(err?.message || "Chấm thất bại")}${
+            rate
+              ? " — hãy dùng <strong>Tạo + copy prompt mock</strong>."
+              : " Nếu chưa deploy Worker / hết quota, dùng <strong>Tạo + copy prompt mock</strong>."
+          }</p>`;
+        }
+      }
+    });
   });
 
   /* —— Mic on static fields (Step 4 notes + Step 5 transcript) —— */

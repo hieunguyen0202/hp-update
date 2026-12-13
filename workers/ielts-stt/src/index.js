@@ -1,7 +1,9 @@
 /**
- * IELTS STT proxy — Cloudflare Worker
+ * IELTS STT + score proxy — Cloudflare Worker
  * Keeps GROQ_API_KEY server-side. Used by GitHub Pages frontend.
  */
+
+import { runGroqScore } from "./score.mjs";
 
 const ALLOWED_ORIGINS = [
   "https://imhieu.info",
@@ -40,10 +42,12 @@ export default {
 
     if (url.pathname === "/api/stt/status" && request.method === "GET") {
       const available = Boolean(env.GROQ_API_KEY || env.OPENAI_API_KEY);
+      const scoreAvailable = Boolean(env.GROQ_API_KEY);
       return json(
         {
           ok: true,
           available,
+          scoreAvailable,
           provider: env.GROQ_API_KEY ? "groq" : env.OPENAI_API_KEY ? "openai" : null,
           hint: available
             ? "Whisper STT ready (Cloudflare Worker)"
@@ -52,6 +56,24 @@ export default {
         200,
         origin
       );
+    }
+
+    if (url.pathname === "/api/score" && request.method === "POST") {
+      if (!env.GROQ_API_KEY) {
+        return json({ ok: false, error: "Score not configured (need GROQ_API_KEY)" }, 503, origin);
+      }
+      try {
+        const body = await request.json();
+        const out = await runGroqScore(env.GROQ_API_KEY, body || {});
+        if (!out.ok) return json({ ok: false, error: out.error }, out.status, origin);
+        return json(
+          { ok: true, provider: out.provider, model: out.model, ...out.result },
+          200,
+          origin
+        );
+      } catch (err) {
+        return json({ ok: false, error: err?.message || "Score failed" }, 502, origin);
+      }
     }
 
     if (url.pathname === "/api/stt" && request.method === "POST") {
