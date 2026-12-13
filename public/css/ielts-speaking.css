@@ -18,6 +18,7 @@ body.ielts-dol-light {
   /* Remap portfolio docs tokens → DOL light */
   --bg: #ffffff;
   --bg2: #f9fafb;
+  --surface: #ffffff;
   --text: #000000;
   --muted: #6b7280;
   --accent: #d14242;
@@ -46,6 +47,24 @@ body.ielts-dol-light {
   font-family: var(--dol-font);
   font-size: 14px;
   line-height: 1.6;
+}
+
+/* Native cursor — docs.css sets cursor:none + custom dot; light pages hide that chrome */
+@media (pointer: fine) {
+  body.ielts-dol-light,
+  body.ielts-dol-light a,
+  body.ielts-dol-light button,
+  body.ielts-dol-light input,
+  body.ielts-dol-light textarea,
+  body.ielts-dol-light select,
+  body.ielts-dol-light label {
+    cursor: auto !important;
+  }
+  body.ielts-dol-light a,
+  body.ielts-dol-light button,
+  body.ielts-dol-light .ielts-btn {
+    cursor: pointer !important;
+  }
 }
 
 /* Hide portfolio dark chrome on lesson pages */
@@ -284,12 +303,27 @@ body.ielts-dol-light .ielts-jump a:hover {
   color: var(--dol-accent);
   white-space: nowrap;
 }
-.ielts-skel {
+/* Override docs.css dark .docs-main pre */
+body.ielts-dol-light .docs-main pre,
+body.ielts-dol-light .docs-main pre code,
+body.ielts-dol-light .ielts-skel {
   white-space: pre-wrap;
-  font-family: var(--dol-font);
-  font-size: 0.78rem;
-  color: var(--dol-muted);
+  font-family: var(--dol-font) !important;
+  font-size: 0.8rem !important;
+  color: var(--dol-text-2) !important;
+  background: #fff !important;
+  border: 1px solid var(--dol-border) !important;
+  border-radius: var(--dol-radius);
   margin: 0;
+  padding: 10px 12px !important;
+  box-shadow: none !important;
+}
+
+body.ielts-dol-light .ielts-preview,
+body.ielts-dol-light .ielts-prompt-box {
+  background: var(--dol-surface) !important;
+  border: 1px dashed var(--dol-border-2) !important;
+  color: var(--dol-text-2) !important;
 }
 
 /* Vocab cards — DOL-like */
