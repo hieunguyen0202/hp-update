@@ -3,6 +3,11 @@
   if (!lesson) return;
 
   const storageKey = (part, id) => `ielts:${lesson.meta.slug}:${part}:${id}`;
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const speechSupported = Boolean(SpeechRecognition);
+
+  let activeRec = null;
+  let activeBtn = null;
 
   const copyText = async (text, btn) => {
     try {
@@ -31,6 +36,102 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+
+  const MIC_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+
+  const stopSpeech = () => {
+    if (activeRec) {
+      try {
+        activeRec.onend = null;
+        activeRec.stop();
+      } catch (_) {}
+      activeRec = null;
+    }
+    if (activeBtn) {
+      activeBtn.classList.remove("is-listening");
+      activeBtn.setAttribute("aria-pressed", "false");
+      activeBtn.title = "Nói để điền (en-US)";
+      activeBtn = null;
+    }
+  };
+
+  const appendSpeech = (field, spoken) => {
+    const chunk = String(spoken || "").trim();
+    if (!chunk) return;
+    const cur = field.value.trim();
+    field.value = cur ? `${cur} ${chunk}` : chunk;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+
+  const startSpeech = (field, btn) => {
+    if (!speechSupported) return;
+    stopSpeech();
+    const rec = new SpeechRecognition();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+
+    rec.onresult = (ev) => {
+      let piece = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+        if (ev.results[i].isFinal) piece += ev.results[i][0].transcript;
+      }
+      appendSpeech(field, piece);
+    };
+    rec.onerror = () => stopSpeech();
+    rec.onend = () => {
+      if (activeRec === rec) stopSpeech();
+    };
+
+    activeRec = rec;
+    activeBtn = btn;
+    btn.classList.add("is-listening");
+    btn.setAttribute("aria-pressed", "true");
+    btn.title = "Đang nghe… bấm lại để dừng";
+    try {
+      rec.start();
+    } catch (_) {
+      stopSpeech();
+    }
+  };
+
+  /** Wrap input/textarea with a mic button (Google Translate–style). */
+  const attachMic = (field, { tall } = {}) => {
+    if (!field || field.dataset.micBound === "1") return field;
+    field.dataset.micBound = "1";
+    const wrap = document.createElement("div");
+    wrap.className = tall ? "ielts-mic-wrap ielts-mic-wrap--tall" : "ielts-mic-wrap";
+    field.parentNode.insertBefore(wrap, field);
+    wrap.appendChild(field);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ielts-mic-btn";
+    btn.innerHTML = MIC_SVG;
+    btn.setAttribute("aria-pressed", "false");
+
+    if (!speechSupported) {
+      btn.disabled = true;
+      btn.title = "Trình duyệt không hỗ trợ Speech-to-Text (dùng Chrome/Edge)";
+      btn.classList.add("is-unsupported");
+    } else {
+      btn.title = "Nói để điền (en-US) — bấm lần nữa để dừng";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (activeBtn === btn) stopSpeech();
+        else startSpeech(field, btn);
+      });
+    }
+    wrap.appendChild(btn);
+    return field;
+  };
+
+  const micHintHtml = () =>
+    speechSupported
+      ? `<p class="ielts-mic-hint ielts-muted">Mic dùng Web Speech API (miễn phí) · Chrome/Edge · tiếng Anh (en-US). Bấm mic → nói → bấm lại để dừng.</p>`
+      : `<p class="ielts-mic-hint ielts-muted">Trình duyệt này không hỗ trợ Speech-to-Text. Mở bằng Chrome hoặc Edge để dùng mic.</p>`;
 
   /* —— Step 1 —— */
   const step1 = document.getElementById("ieltsStep1Body");
@@ -82,20 +183,23 @@
 
   const quizRoot = document.getElementById("ieltsQuiz");
   if (quizRoot) {
+    quizRoot.insertAdjacentHTML("beforebegin", micHintHtml());
     quizRoot.innerHTML = lesson.quizzes
       .map(
         (qz, i) => `
       <div class="ielts-quiz-item" data-answer="${esc(qz.answer)}">
         <label>${i + 1}. ${esc(qz.promptVi)}</label>
-        <input type="text" autocomplete="off" placeholder="Gõ cụm tiếng Anh…" data-quiz="${i}" />
+        <input type="text" autocomplete="off" placeholder="Gõ hoặc bấm mic…" data-quiz="${i}" />
         <div class="quiz-msg" hidden></div>
       </div>`
       )
       .join("");
 
+    quizRoot.querySelectorAll("input[data-quiz]").forEach((el) => attachMic(el));
+
     quizRoot.addEventListener("change", (e) => {
-      const input = e.target.closest("input");
-      if (!input) return;
+      const input = e.target.closest("input[data-quiz], input");
+      if (!input || !input.closest(".ielts-quiz-item")) return;
       const item = input.closest(".ielts-quiz-item");
       const msg = item.querySelector(".quiz-msg");
       const expect = (item.dataset.answer || "").trim().toLowerCase();
@@ -132,6 +236,7 @@
   /* —— Step 3 —— */
   const step3Root = document.getElementById("ieltsStep3Body");
   if (step3Root) {
+    step3Root.insertAdjacentHTML("beforebegin", micHintHtml());
     step3Root.innerHTML = lesson.questions
       .map((q, i) => {
         const saved = JSON.parse(localStorage.getItem(storageKey("q", q.id)) || "{}");
@@ -158,6 +263,8 @@
         </section>`;
       })
       .join("");
+
+    step3Root.querySelectorAll("textarea[data-field]").forEach((el) => attachMic(el, { tall: true }));
 
     const buildAnswer = (block) => {
       const a = block.querySelector('[data-field="answer"]').value.trim();
@@ -336,4 +443,20 @@ Reply in Vietnamese for feedback; keep rewritten answers in English.`;
     }
     copyText(prompt, e.currentTarget);
   });
+
+  /* —— Mic on static fields (Step 4 notes + Step 5 transcript) —— */
+  const pronNotes = document.getElementById("ieltsPronNotes");
+  if (pronNotes) {
+    pronNotes.insertAdjacentHTML(
+      "beforebegin",
+      `<span class="ielts-mic-field-label-hint ielts-muted">Có thể gõ hoặc bấm mic</span>`
+    );
+    attachMic(pronNotes, { tall: true });
+  }
+  const mockTa = document.getElementById("ieltsMockTranscript");
+  if (mockTa) {
+    const fields = mockTa.closest(".ielts-fields");
+    fields?.insertAdjacentHTML("afterbegin", micHintHtml());
+    attachMic(mockTa, { tall: true });
+  }
 })();

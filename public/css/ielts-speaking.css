@@ -381,10 +381,12 @@ body.ielts-dol-light .ielts-prompt-box {
   margin-bottom: 6px;
   color: var(--dol-text-2);
 }
+.ielts-quiz-item .ielts-mic-wrap {
+  max-width: 480px;
+}
 .ielts-quiz-item input {
   width: 100%;
-  max-width: 420px;
-  padding: 8px 10px;
+  padding: 8px 44px 8px 10px;
   border-radius: var(--dol-radius);
   border: 1px solid var(--dol-border-2);
   background: #fff;
@@ -394,6 +396,81 @@ body.ielts-dol-light .ielts-prompt-box {
 .ielts-quiz-item input:focus {
   outline: 2px solid rgba(209, 66, 66, 0.25);
   border-color: var(--dol-accent);
+}
+
+/* Speech-to-text mic (Web Speech API) */
+.ielts-mic-hint {
+  font-size: 0.82rem;
+  margin: 0.35rem 0 0.75rem;
+}
+.ielts-mic-field-label-hint {
+  display: block;
+  font-size: 0.78rem;
+  margin-bottom: 4px;
+}
+.ielts-mic-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.ielts-mic-wrap input,
+.ielts-mic-wrap textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 44px;
+}
+.ielts-mic-wrap--tall textarea {
+  padding-right: 48px;
+}
+.ielts-mic-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--dol-border-2, #d3d4d7);
+  background: #fff;
+  color: var(--dol-text-2, #242938);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.ielts-mic-wrap--tall .ielts-mic-btn {
+  top: 10px;
+  transform: none;
+}
+.ielts-mic-btn:hover:not(:disabled) {
+  border-color: var(--dol-accent, #d14242);
+  color: var(--dol-accent, #d14242);
+  background: var(--dol-accent-soft, #fdeded);
+}
+.ielts-mic-btn.is-listening {
+  background: var(--dol-accent, #d14242);
+  border-color: var(--dol-accent, #d14242);
+  color: #fff;
+  animation: ielts-mic-pulse 1.2s ease-in-out infinite;
+}
+.ielts-mic-btn.is-unsupported,
+.ielts-mic-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@keyframes ielts-mic-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(209, 66, 66, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(209, 66, 66, 0);
+  }
+}
+body.ielts-dol-light .ielts-mic-btn {
+  cursor: pointer !important;
 }
 .ielts-quiz-item .ok {
   color: #15803d;
@@ -430,13 +507,14 @@ body.ielts-dol-light .ielts-prompt-box {
   width: 100%;
   min-height: 56px;
   resize: vertical;
-  padding: 8px 10px;
+  padding: 8px 48px 8px 10px;
   border-radius: var(--dol-radius);
   border: 1px solid var(--dol-border-2);
   background: #fff;
   color: var(--dol-text);
   font-family: var(--dol-font);
   font-size: 0.92rem;
+  box-sizing: border-box;
 }
 .ielts-fields textarea:focus {
   outline: 2px solid rgba(209, 66, 66, 0.25);
