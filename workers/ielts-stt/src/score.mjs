@@ -3,8 +3,27 @@
  * Shared helpers used by the Worker fetch handler.
  */
 
-const SCORE_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+// Prefer free-tier models first (70B versatile is often Enterprise-only).
+const SCORE_MODELS = [
+  "llama-3.1-8b-instant",
+  "llama-3.3-70b-versatile",
+  "openai/gpt-oss-20b",
+  "llama3-70b-8192",
+];
 const MAX_TRANSCRIPT = 6000;
+
+const isRetryableModelError = (status, message) => {
+  if (status === 429 || status >= 500) return true;
+  const m = String(message || "").toLowerCase();
+  return (
+    m.includes("does not exist") ||
+    m.includes("do not have access") ||
+    m.includes("model_not_found") ||
+    m.includes("not found") ||
+    m.includes("decommissioned") ||
+    m.includes("unsupported")
+  );
+};
 
 export function buildScoreMessages(body) {
   const mode = String(body?.mode || "mock");
@@ -139,7 +158,7 @@ export async function runGroqScore(apiKey, body) {
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
       lastErr = data?.error?.message || `Groq score ${upstream.status}`;
-      if (upstream.status >= 500) continue;
+      if (isRetryableModelError(upstream.status, lastErr)) continue;
       return { ok: false, status: 502, error: lastErr };
     }
 
