@@ -368,6 +368,17 @@
       );
     });
     navEl.innerHTML = items.join("");
+  } else if (navEl && sidebar?.dataset.nav === "ielts-speaking") {
+    const r = root;
+    const link = (id, label) => {
+      const href = id === "overview" ? r : `${r}${id}/`;
+      const cls = id === active || (id === "overview" && active === "overview") ? "active" : "";
+      return `<li><a class="${cls}" href="${href}">${label}</a></li>`;
+    };
+    navEl.innerHTML = [
+      link("overview", "Roadmap"),
+      link("accommodation", "01 · Accommodation"),
+    ].join("");
   } else if (navEl) {
     navEl.innerHTML = [
       item("overview", "Overview"),

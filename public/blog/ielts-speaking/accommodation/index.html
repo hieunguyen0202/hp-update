@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IELTS Speaking · Accommodation — 5 bước — Hieu Nguyen</title>
+  <meta name="description" content="IELTS Speaking Part 1 Accommodation — workflow 5 bước: framework, vocab, scaffold câu, phát âm, mock + copy prompt chấm AI.">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../css/docs.css?v=ielts1">
+  <link rel="stylesheet" href="../../../css/ielts-speaking.css?v=ielts1">
+</head>
+<body class="docs">
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <canvas id="matrix-canvas"></canvas>
+  <div class="grid-bg"></div>
+  <header class="docs-topbar">
+    <button class="docs-menu-btn" id="docsMenuBtn" type="button">menu</button>
+    <a class="docs-brand" href="../../../"><span>✦</span> The Quiet Corner <span>✦</span></a>
+    <nav class="docs-series">
+      <a href="../../web-security/">DevSecOps</a>
+      <a href="../../kubestronaut/">Kubestronaut</a>
+      <a href="../../career-roadmap/">Career</a>
+      <a href="../../english/">English</a>
+      <a class="active" href="../">IELTS Speaking</a>
+      <a href="../../hsk/">HSK</a>
+      <a href="../../tech-hub/">Tech Hub</a>
+    </nav>
+    <span class="docs-topbar-spacer"></span>
+    <a class="docs-top-link" href="../../../#blogs">blogs</a>
+  </header>
+  <div class="docs-shell">
+    <aside class="docs-sidebar" id="docsSidebar" data-nav="ielts-speaking" data-docs-root="../" data-active="accommodation">
+      <div class="docs-nav-label">IELTS Speaking</div>
+      <ul class="docs-nav" id="docsNav"></ul>
+    </aside>
+    <article class="docs-main">
+      <div class="docs-breadcrumb">
+        <a href="../../../">Home</a>
+        <span>›</span>
+        <a href="../../../#blogs">Blogs</a>
+        <span>›</span>
+        <a href="../">IELTS Speaking</a>
+        <span>›</span>
+        <span>Accommodation</span>
+      </div>
+
+      <div class="vocab-topic-hero">
+        <div class="vocab-topic-card__img" style="display:grid;place-items:center;width:112px;height:112px;border-radius:18px;border:1px solid rgba(34,211,238,.35);font-size:2rem;">🏠</div>
+        <div>
+          <h1>Part 1 · Accommodation</h1>
+          <p class="lede">
+            Roadmap tự học <strong>5 bước</strong>: framework → từ vựng → ghép câu (điền text) → phát âm → mock.
+            Phase 1: nội dung bước 1–2 có sẵn; bước 3–5 tạo <strong>prompt copy</strong> để dán sang ChatGPT / Claude / Gemini.
+          </p>
+          <div class="docs-meta">
+            <span><strong>Questions:</strong> 9</span>
+            <span><strong>Vocab:</strong> 24</span>
+            <span><strong>Mode:</strong> Offline + prompt</span>
+          </div>
+          <p class="ielts-credit">
+            Nguồn ôn cá nhân:
+            <a href="https://tuhoc.dolenglish.vn/blog/accommodation-bai-mau-sample-ielts-speaking-part-1" target="_blank" rel="noopener">DOL · Accommodation sample</a>
+            · Framework: bộ lesson Part 1 trong repo IELTS/SPEAKING.
+          </p>
+        </div>
+      </div>
+
+      <nav class="ielts-jump" aria-label="5 bước">
+        <a href="#step1">1 · Framework</a>
+        <a href="#step2">2 · Vocab</a>
+        <a href="#step3">3 · Ghép câu</a>
+        <a href="#step4">4 · Phát âm</a>
+        <a href="#step5">5 · Mock</a>
+      </nav>
+
+      <!-- STEP 1 -->
+      <section class="ielts-step" id="step1">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">1</div>
+          <div>
+            <h2>Framework — map câu hỏi</h2>
+            <p class="lede-mini">Ôn khung sẵn có (Answer–Reason–Example / Prefer…). Chỉ nhìn sườn tổng quan, chưa viết bài đầy đủ.</p>
+          </div>
+        </div>
+        <div id="ieltsStep1Body"></div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="ielts-step" id="step2">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">2</div>
+          <div>
+            <h2>Từ vựng — học thuộc trước</h2>
+            <p class="lede-mini">Thuộc phrase + example. Copy TSV để import Quizlet. Làm quiz tự kiểm (không bắt buộc đúng 100% mới sang bước 3, nhưng nên thuộc).</p>
+          </div>
+        </div>
+        <div class="ielts-actions">
+          <button type="button" class="ielts-btn primary" id="btnQuizletTsv">Copy TSV → Quizlet</button>
+          <button type="button" class="ielts-btn" id="btnQuizReveal">Hiện đáp án quiz</button>
+        </div>
+        <div class="ielts-vocab-list" id="ieltsVocabList"></div>
+        <h3 style="margin-top:1.25rem;font-size:1rem;">Quiz nhanh (VI → EN)</h3>
+        <div class="ielts-quiz" id="ieltsQuiz"></div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="ielts-step" id="step3">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">3</div>
+          <div>
+            <h2>Ghép câu — điền sườn</h2>
+            <p class="lede-mini">Điền Answer / Reason / Example theo framework bước 1 + vocab bước 2. Bấm <strong>Tạo + copy prompt chấm</strong> rồi dán sang AI bất kỳ.</p>
+          </div>
+        </div>
+        <div id="ieltsStep3Body"></div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="ielts-step" id="step4">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">4</div>
+          <div>
+            <h2>Phát âm — 5 từ trọng tâm</h2>
+            <p class="lede-mini">Tập âm khó / ending sound (~10 phút). Ghi chú sau khi tự nghe lại, rồi copy prompt nhờ AI giải thích.</p>
+          </div>
+        </div>
+        <ol style="margin:0.5rem 0 1rem;padding-left:1.2rem;color:#a1a1aa;font-size:0.9rem;">
+          <li>Chọn 5 từ dưới → nghe mẫu (Cambridge / TTS) → mimic → ghi âm điện thoại → nghe lại.</li>
+          <li>Đọc rõ ending: likes / liked / moved / rules…</li>
+          <li>Nói 3 câu ngắn, nhấn âm cuối (vd: <em>I moved out last year.</em>).</li>
+        </ol>
+        <div class="ielts-pron-grid" id="ieltsPronList"></div>
+        <div class="ielts-fields" style="margin-top:12px;">
+          <label>Ghi chú phát âm của bạn (sau khi nghe lại)</label>
+          <textarea id="ieltsPronNotes" placeholder="VD: with hay đọc thành /wɪz/; quên /d/ ở moved…"></textarea>
+        </div>
+        <div class="ielts-actions">
+          <button type="button" class="ielts-btn primary" id="btnPronPrompt">Tạo + copy prompt phát âm</button>
+        </div>
+        <div class="ielts-prompt-box" id="ieltsPronPromptBox" hidden></div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="ielts-step" id="step5">
+        <div class="ielts-step__head">
+          <div class="ielts-step__num">5</div>
+          <div>
+            <h2>Mock test — nói thật rồi chấm</h2>
+            <p class="lede-mini">Trả lời nói ~20–30 giây/câu. Tick xong từng câu, gõ/transcript vào ô dưới, copy prompt mock để AI chấm cả set.</p>
+          </div>
+        </div>
+        <ul class="ielts-mock-list" id="ieltsMockList"></ul>
+        <div class="ielts-fields">
+          <label>Transcript / câu trả lời đã nói (dán cả set)</label>
+          <textarea id="ieltsMockTranscript" style="min-height:140px" placeholder="Q1: …&#10;Q2: …"></textarea>
+        </div>
+        <div class="ielts-actions">
+          <button type="button" class="ielts-btn primary" id="btnMockPrompt">Tạo + copy prompt mock</button>
+        </div>
+        <div class="ielts-prompt-box" id="ieltsMockPromptBox" hidden></div>
+      </section>
+
+      <p class="ielts-credit" style="margin-bottom:3rem;">
+        Bài tiếp theo: cung cấp URL/sample mới + dùng skill <code>ielts-speaking-lesson-blog</code> để generate cùng 5 bước.
+      </p>
+    </article>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="../../../js/docs.js"></script>
+  <script src="../../../js/ielts-speaking.js?v=ielts1"></script>
+</body>
+</html>
