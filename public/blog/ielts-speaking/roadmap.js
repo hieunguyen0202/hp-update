@@ -103,7 +103,7 @@
     if (node.n === 28) {
       chunks.push(`<div class="ielts-path-section">
         <span>Part 1 topics</span>
-        <small>Lesson 28+ · sample DOL (Accommodation = bài trên site)</small>
+        <small>Lesson 28–29 trên site · các mốc sau → DOL</small>
       </div>`);
     }
     const side = i % 2 === 0 ? "left" : "right";
@@ -131,9 +131,10 @@
     <div class="ielts-phase-card is-active" id="phase-1">
       <h2>${esc(phase1.title)}</h2>
       <p class="ielts-phase-card__desc">
-        Tập trung GĐ1 trước: 27 bài phát âm (YouTube) → các topic Part 1 (DOL).
-        Lesson 28 <strong>Accommodation</strong> học trên blog này; các mốc còn lại mở sample DOL.
-        Đánh dấu xong bằng cách click mốc (lưu trên máy).
+        Tập trung GĐ1 trước: 27 bài phát âm (YouTube) → các topic Part 1.
+        Đã soạn trên blog: Lesson 28 <strong>Accommodation</strong>, Lesson 29 <strong>Books &amp; Reading Habits</strong>
+        (kéo xuống dưới phần Part 1 topics). Các mốc khác mở sample DOL.
+        Click mốc để đánh dấu xong (lưu trên máy).
       </p>
       <p class="ielts-muted" style="margin:0 0 1rem;font-size:0.85rem;">
         Playlist phát âm:
