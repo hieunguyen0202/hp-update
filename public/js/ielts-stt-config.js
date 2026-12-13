@@ -1,14 +1,8 @@
 /**
- * IELTS STT config
- *
- * Local:
- *   - Leave GROQ key empty and run `GROQ_API_KEY=... npm start` (uses /api/stt), OR
- *   - TEMP test: paste key below (do NOT commit a real key).
- *
- * GitHub Pages:
- *   - Actions overwrites this file from repo Secret GROQ_API_KEY (TEMPORARY insecure mode).
- *   - Anyone can read the key in DevTools — rotate key after switching to Cloudflare Worker.
+ * Local default: empty base → same-origin Node `/api/stt` when `npm start` + GROQ_API_KEY.
+ * GitHub Pages: Actions overwrites with STT_API_BASE only (Cloudflare Worker URL).
+ * Never put a real gsk_ key in this committed file.
  */
 window.IELTS_STT_BASE = "";
-window.IELTS_GROQ_API_KEY = ""; // TEMP: paste gsk_... for local browser test, or leave empty
-window.IELTS_STT_INSECURE_BROWSER_KEY = true; // allow browser→Groq when key is set
+window.IELTS_GROQ_API_KEY = "";
+window.IELTS_STT_INSECURE_BROWSER_KEY = false;

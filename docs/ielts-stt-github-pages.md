@@ -1,19 +1,12 @@
 # IELTS Whisper STT + GitHub Pages
 
-## TEMP mode (đang bật) — key trong public JS
+**Setup an toàn (Cloudflare):** xem [`ielts-stt-cloudflare-setup.md`](ielts-stt-cloudflare-setup.md).
 
-Để test nhanh trên Pages, workflow **Deploy GitHub Pages** inject `GROQ_API_KEY` từ repo Secret vào `public/js/ielts-stt-config.js`.
-
-- Browser gọi thẳng `api.groq.com` (Whisper).
-- **Ai cũng xem được key** trong DevTools / View Source.
-- Sau khi test xong: **rotate/revoke key trên Groq**, rồi chuyển Cloudflare Worker (phần dưới).
-- Không commit file config đã có `gsk_...` vào git.
-
-Local test nhanh: dán key vào `window.IELTS_GROQ_API_KEY` trong `public/js/ielts-stt-config.js` (đừng commit), mở bài Accommodation.
+Pages chỉ chứa `STT_API_BASE` (URL Worker). Key nằm Worker secret / `server.js` env.
 
 ---
 
-## Cách đúng sau này (Cloudflare Worker)
+## Kiến trúc (Cloudflare Worker)
 
 GitHub Pages chỉ host **file tĩnh** (`public/`).  
 Key nên nằm server-side.

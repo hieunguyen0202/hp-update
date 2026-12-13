@@ -44,12 +44,9 @@ export GROQ_API_KEY=gsk_...   # hoặc OPENAI_API_KEY
 npm start
 ```
 
-**GitHub Pages (TEMP test)** — workflow inject `GROQ_API_KEY` vào JS công khai (lộ key).  
-Chỉ để test; xong thì rotate key + chuyển Cloudflare Worker.
+**GitHub Pages (secure)** — Cloudflare Worker giữ `GROQ_API_KEY`; Pages chỉ có Variable `STT_API_BASE`.
 
-→ [`docs/ielts-stt-github-pages.md`](docs/ielts-stt-github-pages.md)
-
-Push `main` (đã có Secret `GROQ_API_KEY`) → Actions **Deploy GitHub Pages** → mic dùng Groq Whisper.
+→ Setup từng bước: [`docs/ielts-stt-cloudflare-setup.md`](docs/ielts-stt-cloudflare-setup.md)
 
 
 ## Endpoints
