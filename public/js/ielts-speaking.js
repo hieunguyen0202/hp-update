@@ -145,6 +145,54 @@
     return data;
   };
 
+  const persistScoreIfLoggedIn = async (scope, transcript, data) => {
+    if (!window.IeltsAuth?.isLoggedIn?.()) return;
+    const slug = lesson?.meta?.slug;
+    if (!slug) return;
+    try {
+      await window.IeltsAuth.saveScore({
+        lesson_slug: slug,
+        scope,
+        band: data.bandEstimate || "",
+        transcript,
+        result: {
+          bandEstimate: data.bandEstimate,
+          summaryVi: data.summaryVi,
+          scores: data.scores,
+          fixes: data.fixes,
+          strengthsVi: data.strengthsVi,
+          improvementsVi: data.improvementsVi,
+          improvedEn: data.improvedEn,
+          model: data.model,
+          provider: data.provider,
+        },
+      });
+    } catch (err) {
+      console.warn("[ielts-persist-score]", err);
+    }
+  };
+
+  const persistRecordingIfLoggedIn = async (field, blob) => {
+    if (!window.IeltsAuth?.isLoggedIn?.() || !blob) return;
+    const slug = lesson?.meta?.slug || "roadmap";
+    const fieldKey =
+      field?.id ||
+      field?.dataset?.field ||
+      field?.getAttribute?.("data-quiz") ||
+      `mic-${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      const audioBase64 = await blobToBase64(blob);
+      await window.IeltsAuth.saveRecording({
+        lesson_slug: slug,
+        field_key: String(fieldKey),
+        mime: blob.type || "audio/webm",
+        audioBase64,
+      });
+    } catch (err) {
+      console.warn("[ielts-persist-audio]", err?.message || err);
+    }
+  };
+
   const withScoreBusy = async (btn, work) => {
     const old = btn.textContent;
     btn.disabled = true;
@@ -338,8 +386,9 @@
       try {
         const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
         if (blob.size < 800) throw new Error("Audio quá ngắn — nói lâu hơn một chút");
-        // Local preview only — no upload/persist beyond this page session
+        // Local preview + optional Sheets/R2 persist when logged in
         saveWrapRecording(field, blob);
+        persistRecordingIfLoggedIn(field, blob);
         const text = await transcribeWhisper(blob);
         if (text) appendSpeech(field, text);
         else throw new Error("Không nhận được chữ — thử nói rõ hơn / gần mic hơn");
@@ -739,6 +788,7 @@ Reply in Vietnamese explanations + English rewrite.`;
               transcript: full,
             });
             renderScorePanel(scorePanel, data, full);
+            await persistScoreIfLoggedIn(`step3:${q.id}`, full, data);
           } catch (err) {
             const rate = err?.status === 429;
             scorePanel.hidden = false;
@@ -888,6 +938,7 @@ Reply in Vietnamese for feedback; keep rewritten answers in English.`;
           transcript,
         });
         renderScorePanel(panel, data, transcript);
+        await persistScoreIfLoggedIn("mock", transcript, data);
       } catch (err) {
         const rate = err?.status === 429;
         if (panel) {
@@ -901,6 +952,38 @@ Reply in Vietnamese for feedback; keep rewritten answers in English.`;
       }
     });
   });
+
+  // Restore persisted scores / last mock when logged in
+  const hydratePersistedScores = async () => {
+    if (!window.IeltsAuth?.isLoggedIn?.() || !lesson?.meta?.slug) return;
+    try {
+      const data = await window.IeltsAuth.fetchScores(lesson.meta.slug);
+      const items = data.items || [];
+      const mock = items.find((i) => i.scope === "mock");
+      if (mock?.result) {
+        const panel = document.getElementById("ieltsMockScorePanel");
+        const ta = document.getElementById("ieltsMockTranscript");
+        if (ta && mock.transcript && !ta.value.trim()) ta.value = mock.transcript;
+        if (panel) renderScorePanel(panel, { ...mock.result, model: mock.result.model }, mock.transcript || "");
+      }
+      items
+        .filter((i) => String(i.scope || "").startsWith("step3:"))
+        .forEach((i) => {
+          const qid = String(i.scope).slice(6);
+          const block = document.querySelector(`.ielts-q-block[data-qid="${qid}"]`);
+          const panel = block?.querySelector("[data-score-panel]");
+          if (panel && i.result) renderScorePanel(panel, i.result, i.transcript || "");
+        });
+    } catch (err) {
+      console.warn("[ielts-hydrate-scores]", err);
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(hydratePersistedScores, 400));
+  } else {
+    setTimeout(hydratePersistedScores, 400);
+  }
+  window.addEventListener("ielts-auth-synced", () => setTimeout(hydratePersistedScores, 200));
 
   /* —— Mic on static fields (Step 4 notes + Step 5 transcript) —— */
   const pronNotes = document.getElementById("ieltsPronNotes");

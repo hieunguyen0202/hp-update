@@ -1085,3 +1085,77 @@ a.ielts-path-node:hover {
     width: 100%;
   }
 }
+
+/* IELTS auth (Speaking only) */
+.ielts-auth-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+.ielts-auth-bar__in,
+.ielts-auth-bar__out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ielts-auth-email {
+  font-size: 0.85rem;
+  color: var(--dol-text-2);
+  font-weight: 600;
+}
+.ielts-auth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.ielts-auth-modal[hidden] {
+  display: none !important;
+}
+.ielts-auth-modal__card {
+  width: min(400px, 100%);
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--dol-border);
+  padding: 20px 18px 16px;
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+.ielts-auth-modal__card h3 {
+  margin: 0 0 8px;
+  font-family: var(--dol-serif);
+}
+.ielts-auth-modal__card label {
+  display: block;
+  font-size: 0.8rem;
+  margin: 10px 0 4px;
+  color: var(--dol-muted-2);
+}
+.ielts-auth-modal__card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--dol-border-2);
+  font-family: var(--dol-font);
+}
+.ielts-auth-modal__close {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  border: none;
+  background: transparent;
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: var(--dol-muted-2);
+}
+.ielts-auth-error {
+  color: var(--dol-accent);
+  font-size: 0.85rem;
+  margin: 8px 0 0;
+}

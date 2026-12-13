@@ -159,5 +159,24 @@
     node.classList.add("is-done");
     node.querySelector(".ielts-path-node__icon").innerHTML = ICON.check;
     refreshProgress();
+    const m = String(key).match(/^p1-(\d+)$/);
+    if (m && window.IeltsAuth?.isLoggedIn?.()) {
+      window.IeltsAuth.saveProgress(Number(m[1]), "Done").catch(() => {});
+    }
+  });
+
+  window.addEventListener("ielts-auth-synced", () => {
+    const next = loadDone();
+    done.clear();
+    next.forEach((k) => done.add(k));
+    refreshProgress();
+    root.querySelectorAll("a.ielts-path-node[data-node-key]").forEach((el) => {
+      const key = el.dataset.nodeKey;
+      if (!done.has(key)) return;
+      el.classList.remove("is-todo", "is-current");
+      el.classList.add("is-done");
+      const icon = el.querySelector(".ielts-path-node__icon");
+      if (icon) icon.innerHTML = ICON.check;
+    });
   });
 })();

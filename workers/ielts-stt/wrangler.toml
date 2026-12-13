@@ -2,6 +2,17 @@ name = "ielts-stt"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
 
-# Bind GROQ_API_KEY via GitHub Actions:
-#   wrangler secret put GROQ_API_KEY
-# or deploy.yml: echo "$GROQ_API_KEY" | wrangler secret put GROQ_API_KEY
+# Secrets (wrangler secret put …):
+#   GROQ_API_KEY
+#   AUTH_JWT_SECRET
+#   GOOGLE_SERVICE_ACCOUNT_JSON
+#   GOOGLE_SHEET_ID
+#   REGISTRY_ADMIN_TOKEN (optional)
+#
+# Optional R2 for mic replay persistence:
+#   1) npx wrangler r2 bucket create ielts-speaking-audio
+#   2) uncomment [[r2_buckets]] below and redeploy
+
+# [[r2_buckets]]
+# binding = "IELTS_AUDIO"
+# bucket_name = "ielts-speaking-audio"
