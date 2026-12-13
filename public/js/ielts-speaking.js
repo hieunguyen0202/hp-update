@@ -52,8 +52,8 @@
                 (q, i) => `
               <tr>
                 <td>${i + 1}</td>
-                <td><strong>${esc(q.text)}</strong><div class="meta" style="color:#a1a1aa;font-size:0.8rem;margin-top:4px">${esc(q.tipVi)}</div></td>
-                <td><span class="ielts-badge">${esc(q.frameworkId)}</span><div style="font-size:0.75rem;color:#a1a1aa;margin-top:6px">${esc(q.lesson)}</div></td>
+                <td><strong>${esc(q.text)}</strong><div class="meta ielts-muted" style="font-size:0.8rem;margin-top:4px">${esc(q.tipVi)}</div></td>
+                <td><span class="ielts-badge">${esc(q.frameworkId)}</span><div class="ielts-muted" style="font-size:0.75rem;margin-top:6px">${esc(q.lesson)}</div></td>
                 <td><pre class="ielts-skel">${esc(q.skeleton)}</pre></td>
               </tr>`
               )
@@ -138,7 +138,7 @@
         return `
         <section class="ielts-q-block" data-qid="${esc(q.id)}">
           <h3>${i + 1}. ${esc(q.text)}</h3>
-          <div style="font-size:0.82rem;color:#a1a1aa">
+          <div class="ielts-muted" style="font-size:0.82rem">
             <span class="ielts-badge">${esc(q.frameworkId)}</span>
             · Gợi ý dùng: <em>${esc((q.mustUse || []).join(", "))}</em>
           </div>
@@ -235,7 +235,7 @@ Reply in Vietnamese explanations + English rewrite.`;
         <strong>${esc(p.word)}</strong>
         <span class="ipa"> ${esc(p.ipa)}</span>
         <div class="focus">Focus: ${esc(p.focus)}</div>
-        <div class="meta" style="margin-top:4px;color:#a1a1aa;font-size:0.86rem">${esc(p.tipVi)}</div>
+        <div class="meta ielts-muted" style="margin-top:4px;font-size:0.86rem">${esc(p.tipVi)}</div>
         <div class="ex" style="margin-top:4px;font-style:italic">${esc(p.exampleSentence)}</div>
       </article>`
       )
