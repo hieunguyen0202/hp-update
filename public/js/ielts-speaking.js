@@ -47,7 +47,42 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
-  const MIC_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+  const MIC_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+  const PLAY_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+
+  const revokeWrapAudio = (wrap) => {
+    if (!wrap) return;
+    try {
+      wrap._ieltsAudioEl?.pause?.();
+    } catch (_) {}
+    wrap._ieltsAudioEl = null;
+    if (wrap._ieltsAudioUrl) {
+      try {
+        URL.revokeObjectURL(wrap._ieltsAudioUrl);
+      } catch (_) {}
+      wrap._ieltsAudioUrl = "";
+    }
+    const playBtn = wrap.querySelector(".ielts-play-btn");
+    if (playBtn) {
+      playBtn.disabled = true;
+      playBtn.classList.remove("is-playing");
+      playBtn.classList.add("is-empty");
+      playBtn.title = "Chưa có bản ghi — thu mic trước rồi nghe lại";
+    }
+  };
+
+  const saveWrapRecording = (field, blob) => {
+    const wrap = field?.closest?.(".ielts-mic-wrap");
+    if (!wrap || !blob) return;
+    revokeWrapAudio(wrap);
+    wrap._ieltsAudioUrl = URL.createObjectURL(blob);
+    const playBtn = wrap.querySelector(".ielts-play-btn");
+    if (playBtn) {
+      playBtn.disabled = false;
+      playBtn.classList.remove("is-empty");
+      playBtn.title = "Nghe lại bản ghi vừa thu (tạm trên máy, không lưu server)";
+    }
+  };
 
   const pickMime = () => {
     const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
@@ -191,6 +226,8 @@
       try {
         const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
         if (blob.size < 800) throw new Error("Audio quá ngắn — nói lâu hơn một chút");
+        // Local preview only — no upload/persist beyond this page session
+        saveWrapRecording(field, blob);
         const text = await transcribeWhisper(blob);
         if (text) appendSpeech(field, text);
         else throw new Error("Không nhận được chữ — thử nói rõ hơn / gần mic hơn");
@@ -252,11 +289,48 @@
     field.parentNode.insertBefore(wrap, field);
     wrap.appendChild(field);
 
+    const actions = document.createElement("div");
+    actions.className = "ielts-mic-actions";
+
+    const playBtn = document.createElement("button");
+    playBtn.type = "button";
+    playBtn.className = "ielts-play-btn is-empty";
+    playBtn.innerHTML = PLAY_SVG;
+    playBtn.disabled = true;
+    playBtn.setAttribute("aria-label", "Nghe lại bản ghi");
+    playBtn.title = "Chưa có bản ghi — thu mic trước rồi nghe lại";
+    playBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const url = wrap._ieltsAudioUrl;
+      if (!url) return;
+      // Toggle stop if already playing this clip
+      if (wrap._ieltsAudioEl && !wrap._ieltsAudioEl.paused) {
+        wrap._ieltsAudioEl.pause();
+        wrap._ieltsAudioEl.currentTime = 0;
+        playBtn.classList.remove("is-playing");
+        return;
+      }
+      try {
+        wrap._ieltsAudioEl?.pause?.();
+      } catch (_) {}
+      const audio = new Audio(url);
+      wrap._ieltsAudioEl = audio;
+      playBtn.classList.add("is-playing");
+      audio.onended = () => playBtn.classList.remove("is-playing");
+      audio.onerror = () => playBtn.classList.remove("is-playing");
+      try {
+        await audio.play();
+      } catch (_) {
+        playBtn.classList.remove("is-playing");
+      }
+    });
+
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "ielts-mic-btn";
     btn.innerHTML = MIC_SVG;
     btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", "Thu âm");
 
     const canUse = mediaRecSupported || webSpeechSupported;
     if (!canUse) {
@@ -272,6 +346,10 @@
           return;
         }
         try {
+          // New take replaces previous local preview
+          if (mediaRecSupported && (sttMode === "whisper" || !webSpeechSupported)) {
+            revokeWrapAudio(wrap);
+          }
           if (sttMode === "whisper" && mediaRecSupported) await startWhisperRecord(field, btn);
           else if (webSpeechSupported) startWebSpeech(field, btn);
           else if (mediaRecSupported) await startWhisperRecord(field, btn);
@@ -283,7 +361,9 @@
         }
       });
     }
-    wrap.appendChild(btn);
+    actions.appendChild(playBtn);
+    actions.appendChild(btn);
+    wrap.appendChild(actions);
     return field;
   };
 

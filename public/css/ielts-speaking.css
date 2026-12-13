@@ -386,19 +386,23 @@ body.ielts-dol-light .ielts-prompt-box {
 }
 .ielts-quiz-item input {
   width: 100%;
-  padding: 8px 44px 8px 10px;
+  padding: 6px 68px 6px 10px;
   border-radius: var(--dol-radius);
   border: 1px solid var(--dol-border-2);
   background: #fff;
   color: var(--dol-text);
   font-family: var(--dol-font);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  min-height: 34px;
+  box-sizing: border-box;
 }
 .ielts-quiz-item input:focus {
   outline: 2px solid rgba(209, 66, 66, 0.25);
   border-color: var(--dol-accent);
 }
 
-/* Speech-to-text mic (Web Speech API) */
+/* Speech-to-text mic + local replay */
 .ielts-mic-hint {
   font-size: 0.82rem;
   margin: 0.35rem 0 0.75rem;
@@ -417,18 +421,31 @@ body.ielts-dol-light .ielts-prompt-box {
 .ielts-mic-wrap textarea {
   width: 100%;
   box-sizing: border-box;
-  padding-right: 44px;
+  padding-right: 68px;
 }
 .ielts-mic-wrap--tall textarea {
-  padding-right: 48px;
+  padding-right: 72px;
 }
-.ielts-mic-btn {
+.ielts-mic-actions {
   position: absolute;
-  right: 6px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  z-index: 2;
+}
+.ielts-mic-wrap--tall .ielts-mic-actions {
+  top: 8px;
+  transform: none;
+}
+.ielts-mic-btn,
+.ielts-play-btn {
+  position: static;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   border: 1px solid var(--dol-border-2, #d3d4d7);
   background: #fff;
@@ -437,17 +454,24 @@ body.ielts-dol-light .ielts-prompt-box {
   place-items: center;
   padding: 0;
   cursor: pointer;
-  z-index: 2;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  line-height: 0;
 }
-.ielts-mic-wrap--tall .ielts-mic-btn {
-  top: 10px;
-  transform: none;
-}
-.ielts-mic-btn:hover:not(:disabled) {
+.ielts-mic-btn:hover:not(:disabled),
+.ielts-play-btn:hover:not(:disabled) {
   border-color: var(--dol-accent, #d14242);
   color: var(--dol-accent, #d14242);
   background: var(--dol-accent-soft, #fdeded);
+}
+.ielts-play-btn.is-playing {
+  border-color: #15803d;
+  color: #15803d;
+  background: #ecfdf3;
+}
+.ielts-play-btn.is-empty,
+.ielts-play-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 .ielts-mic-btn.is-listening {
   background: var(--dol-accent, #d14242);
@@ -476,10 +500,11 @@ body.ielts-dol-light .ielts-prompt-box {
     box-shadow: 0 0 0 0 rgba(209, 66, 66, 0.45);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(209, 66, 66, 0);
+    box-shadow: 0 0 0 6px rgba(209, 66, 66, 0);
   }
 }
-body.ielts-dol-light .ielts-mic-btn {
+body.ielts-dol-light .ielts-mic-btn,
+body.ielts-dol-light .ielts-play-btn:not(:disabled) {
   cursor: pointer !important;
 }
 .ielts-quiz-item .ok {
