@@ -7,4 +7,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
+      # Optional: Whisper STT for IELTS mic (accent-friendly). Prefer Groq free tier.
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     restart: unless-stopped

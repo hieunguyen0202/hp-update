@@ -455,10 +455,20 @@ body.ielts-dol-light .ielts-prompt-box {
   color: #fff;
   animation: ielts-mic-pulse 1.2s ease-in-out infinite;
 }
+.ielts-mic-btn.is-busy {
+  background: #fff4e5;
+  border-color: #f0c48a;
+  color: #9a3412;
+  opacity: 1;
+}
 .ielts-mic-btn.is-unsupported,
 .ielts-mic-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+.ielts-mic-btn.is-busy:disabled {
+  opacity: 1;
+  cursor: wait !important;
 }
 @keyframes ielts-mic-pulse {
   0%,

@@ -18,9 +18,19 @@ const ALLOWED_RATES = new Set(['-25%', '-10%', '+0%', '+25%', '+50%']);
 
 app.disable('x-powered-by');
 app.use(cors());
-app.use(express.json({ limit: '64kb' }));
+// 12mb so /api/stt can accept short webm clips; other JSON routes stay small in practice
+app.use(express.json({ limit: '12mb' }));
 app.use(express.urlencoded({ extended: false, limit: '64kb' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
+
+const GROQ_API_KEY = String(process.env.GROQ_API_KEY || '').trim();
+const OPENAI_API_KEY = String(process.env.OPENAI_API_KEY || '').trim();
+
+function sttProvider() {
+  if (GROQ_API_KEY) return 'groq';
+  if (OPENAI_API_KEY) return 'openai';
+  return null;
+}
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', uptime: process.uptime() });
@@ -28,6 +38,97 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/profile', (_req, res) => {
   res.json(profile);
+});
+
+/** Whisper STT availability for IELTS mic (accent-friendly vs browser Web Speech). */
+app.get('/api/stt/status', (_req, res) => {
+  const provider = sttProvider();
+  res.json({
+    ok: true,
+    available: Boolean(provider),
+    provider,
+    hint: provider
+      ? 'Whisper STT ready (better with non-native accents)'
+      : 'Set GROQ_API_KEY or OPENAI_API_KEY for Whisper; otherwise browser Web Speech fallback',
+  });
+});
+
+/**
+ * Transcribe short spoken English via Whisper (Groq preferred, else OpenAI).
+ * Body JSON: { audio: base64, mime?: string, language?: 'en' }
+ */
+app.post('/api/stt', async (req, res) => {
+  const provider = sttProvider();
+  if (!provider) {
+    return res.status(503).json({
+      ok: false,
+      error: 'STT not configured. Set GROQ_API_KEY or OPENAI_API_KEY.',
+    });
+  }
+
+  try {
+    const b64 = String(req.body?.audio || '').replace(/^data:[^;]+;base64,/, '');
+    const mime = String(req.body?.mime || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+    const language = String(req.body?.language || 'en').slice(0, 8);
+
+    if (!b64) return res.status(400).json({ ok: false, error: 'audio is required' });
+    const buf = Buffer.from(b64, 'base64');
+    if (!buf.length) return res.status(400).json({ ok: false, error: 'empty audio' });
+    if (buf.length > 10 * 1024 * 1024) {
+      return res.status(400).json({ ok: false, error: 'audio too large (max 10MB)' });
+    }
+
+    const ext = mime.includes('mp4') || mime.includes('m4a')
+      ? 'm4a'
+      : mime.includes('ogg')
+        ? 'ogg'
+        : mime.includes('wav')
+          ? 'wav'
+          : mime.includes('mpeg') || mime.includes('mp3')
+            ? 'mp3'
+            : 'webm';
+
+    const form = new FormData();
+    form.append('file', new Blob([buf], { type: mime }), `speech.${ext}`);
+    form.append('language', language);
+    form.append('response_format', 'json');
+
+    let url;
+    let key;
+    if (provider === 'groq') {
+      url = 'https://api.groq.com/openai/v1/audio/transcriptions';
+      key = GROQ_API_KEY;
+      form.append('model', 'whisper-large-v3-turbo');
+    } else {
+      url = 'https://api.openai.com/v1/audio/transcriptions';
+      key = OPENAI_API_KEY;
+      form.append('model', 'whisper-1');
+    }
+
+    const upstream = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}` },
+      body: form,
+    });
+
+    if (!upstream.ok) {
+      let detail = `STT upstream ${upstream.status}`;
+      try {
+        const err = await upstream.json();
+        if (err?.error?.message) detail = String(err.error.message);
+        else if (err?.message) detail = String(err.message);
+      } catch (_) {}
+      console.error('[stt]', detail);
+      return res.status(502).json({ ok: false, error: detail });
+    }
+
+    const data = await upstream.json();
+    const text = String(data?.text || '').trim();
+    res.json({ ok: true, text, provider });
+  } catch (err) {
+    console.error('[stt]', err?.message || err);
+    res.status(502).json({ ok: false, error: 'STT failed' });
+  }
 });
 
 /**

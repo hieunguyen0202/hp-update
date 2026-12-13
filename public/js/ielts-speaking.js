@@ -4,10 +4,20 @@
 
   const storageKey = (part, id) => `ielts:${lesson.meta.slug}:${part}:${id}`;
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const speechSupported = Boolean(SpeechRecognition);
+  const mediaRecSupported = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+  const webSpeechSupported = Boolean(SpeechRecognition);
 
-  let activeRec = null;
-  let activeBtn = null;
+  let sttMode = "unknown"; // whisper | webspeech | none
+  let sttProvider = null;
+  let activeSession = null; // { kind, btn, field, ... }
+
+  /** Same-origin locally; optional Cloudflare Worker URL; TEMP browser Groq key */
+  const sttBase = () => String(window.IELTS_STT_BASE || "").replace(/\/$/, "");
+  const sttUrl = (path) => `${sttBase()}${path}`;
+  const browserGroqKey = () => {
+    if (window.IELTS_STT_INSECURE_BROWSER_KEY === false) return "";
+    return String(window.IELTS_GROQ_API_KEY || "").trim();
+  };
 
   const copyText = async (text, btn) => {
     try {
@@ -39,21 +49,24 @@
 
   const MIC_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
 
-  const stopSpeech = () => {
-    if (activeRec) {
-      try {
-        activeRec.onend = null;
-        activeRec.stop();
-      } catch (_) {}
-      activeRec = null;
+  const pickMime = () => {
+    const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+    for (const t of types) {
+      if (window.MediaRecorder?.isTypeSupported?.(t)) return t;
     }
-    if (activeBtn) {
-      activeBtn.classList.remove("is-listening");
-      activeBtn.setAttribute("aria-pressed", "false");
-      activeBtn.title = "Nói để điền (en-US)";
-      activeBtn = null;
-    }
+    return "";
   };
+
+  const blobToBase64 = (blob) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const s = String(reader.result || "");
+        resolve(s.includes(",") ? s.split(",")[1] : s);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
 
   const appendSpeech = (field, spoken) => {
     const chunk = String(spoken || "").trim();
@@ -64,40 +77,173 @@
     field.dispatchEvent(new Event("change", { bubbles: true }));
   };
 
-  const startSpeech = (field, btn) => {
-    if (!speechSupported) return;
-    stopSpeech();
+  const setBtnIdle = (btn) => {
+    if (!btn) return;
+    btn.classList.remove("is-listening", "is-busy");
+    btn.setAttribute("aria-pressed", "false");
+    btn.disabled = false;
+    const modeLabel =
+      sttMode === "whisper"
+        ? `Whisper (${sttProvider || "api"}) — dễ chịu với accent`
+        : "Web Speech fallback — Chrome/Edge";
+    btn.title = `Nhấn để thu âm → chuyển chữ (${modeLabel}). Nhấn lại để dừng.`;
+  };
+
+  const clearSessionUi = () => {
+    if (activeSession?.btn) setBtnIdle(activeSession.btn);
+    activeSession = null;
+  };
+
+  const stopActive = async () => {
+    const session = activeSession;
+    if (!session) return;
+    if (session.kind === "whisper") {
+      session.stopping = true;
+      try {
+        session.recorder?.state !== "inactive" && session.recorder.stop();
+      } catch (_) {}
+      try {
+        session.stream?.getTracks?.().forEach((t) => t.stop());
+      } catch (_) {}
+      // onstop handles transcribe
+      return;
+    }
+    if (session.kind === "webspeech") {
+      try {
+        session.rec.onend = null;
+        session.rec.stop();
+      } catch (_) {}
+      clearSessionUi();
+    }
+  };
+
+  /** TEMP: call Groq Whisper from the browser (key visible in DevTools). */
+  const transcribeBrowserGroq = async (blob) => {
+    const key = browserGroqKey();
+    if (!key) throw new Error("Missing IELTS_GROQ_API_KEY");
+    const form = new FormData();
+    const mime = blob.type || "audio/webm";
+    const ext = mime.includes("mp4") || mime.includes("m4a")
+      ? "m4a"
+      : mime.includes("ogg")
+        ? "ogg"
+        : mime.includes("wav")
+          ? "wav"
+          : "webm";
+    form.append("file", blob, `speech.${ext}`);
+    form.append("model", "whisper-large-v3-turbo");
+    form.append("language", "en");
+    form.append("response_format", "json");
+
+    const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}` },
+      body: form,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = data?.error?.message || `Groq STT ${res.status}`;
+      throw new Error(msg);
+    }
+    return String(data?.text || "").trim();
+  };
+
+  const transcribeWhisper = async (blob) => {
+    // 1) TEMP insecure: browser → Groq (Pages quick test)
+    if (browserGroqKey()) return transcribeBrowserGroq(blob);
+
+    // 2) Proxy: Cloudflare Worker or local Node /api/stt
+    const b64 = await blobToBase64(blob);
+    const res = await fetch(sttUrl("/api/stt"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        audio: b64,
+        mime: blob.type || "audio/webm",
+        language: "en",
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.ok) throw new Error(data?.error || "STT failed");
+    return String(data.text || "").trim();
+  };
+
+  const startWhisperRecord = async (field, btn) => {
+    await stopActive();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = pickMime();
+    const recorder = mime
+      ? new MediaRecorder(stream, { mimeType: mime })
+      : new MediaRecorder(stream);
+    const chunks = [];
+    const session = { kind: "whisper", field, btn, recorder, stream, chunks, stopping: false };
+    activeSession = session;
+
+    recorder.ondataavailable = (e) => {
+      if (e.data?.size) chunks.push(e.data);
+    };
+    recorder.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop());
+      btn.classList.remove("is-listening");
+      btn.classList.add("is-busy");
+      btn.title = "Đang chuyển chữ (Whisper)…";
+      btn.disabled = true;
+      try {
+        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        if (blob.size < 800) throw new Error("Audio quá ngắn — nói lâu hơn một chút");
+        const text = await transcribeWhisper(blob);
+        if (text) appendSpeech(field, text);
+        else throw new Error("Không nhận được chữ — thử nói rõ hơn / gần mic hơn");
+      } catch (err) {
+        console.warn("[ielts-stt]", err);
+        btn.title = err?.message || "Chuyển chữ thất bại";
+        setTimeout(() => setBtnIdle(btn), 2200);
+        activeSession = null;
+        return;
+      }
+      clearSessionUi();
+    };
+
+    btn.classList.add("is-listening");
+    btn.setAttribute("aria-pressed", "true");
+    btn.title = "Đang thu âm… nhấn lại để dừng (kiểu DOL)";
+    recorder.start(250);
+  };
+
+  const startWebSpeech = (field, btn) => {
+    stopActive();
     const rec = new SpeechRecognition();
     rec.lang = "en-US";
-    rec.interimResults = false;
+    rec.interimResults = true;
     rec.continuous = true;
-    rec.maxAlternatives = 1;
+    rec.maxAlternatives = 3;
+
+    const session = { kind: "webspeech", field, btn, rec };
+    activeSession = session;
 
     rec.onresult = (ev) => {
       let piece = "";
       for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
-        if (ev.results[i].isFinal) piece += ev.results[i][0].transcript;
+        const alt = ev.results[i][0]?.transcript || "";
+        if (ev.results[i].isFinal) piece += alt;
       }
-      appendSpeech(field, piece);
+      if (piece) appendSpeech(field, piece);
     };
-    rec.onerror = () => stopSpeech();
+    rec.onerror = () => clearSessionUi();
     rec.onend = () => {
-      if (activeRec === rec) stopSpeech();
+      if (activeSession === session) clearSessionUi();
     };
 
-    activeRec = rec;
-    activeBtn = btn;
     btn.classList.add("is-listening");
     btn.setAttribute("aria-pressed", "true");
-    btn.title = "Đang nghe… bấm lại để dừng";
+    btn.title = "Đang nghe (Web Speech)… nhấn lại để dừng";
     try {
       rec.start();
     } catch (_) {
-      stopSpeech();
+      clearSessionUi();
     }
   };
 
-  /** Wrap input/textarea with a mic button (Google Translate–style). */
   const attachMic = (field, { tall } = {}) => {
     if (!field || field.dataset.micBound === "1") return field;
     field.dataset.micBound = "1";
@@ -112,26 +258,79 @@
     btn.innerHTML = MIC_SVG;
     btn.setAttribute("aria-pressed", "false");
 
-    if (!speechSupported) {
+    const canUse = mediaRecSupported || webSpeechSupported;
+    if (!canUse) {
       btn.disabled = true;
-      btn.title = "Trình duyệt không hỗ trợ Speech-to-Text (dùng Chrome/Edge)";
+      btn.title = "Trình duyệt không hỗ trợ thu âm / Speech-to-Text";
       btn.classList.add("is-unsupported");
     } else {
-      btn.title = "Nói để điền (en-US) — bấm lần nữa để dừng";
-      btn.addEventListener("click", (e) => {
+      setBtnIdle(btn);
+      btn.addEventListener("click", async (e) => {
         e.preventDefault();
-        if (activeBtn === btn) stopSpeech();
-        else startSpeech(field, btn);
+        if (activeSession?.btn === btn) {
+          await stopActive();
+          return;
+        }
+        try {
+          if (sttMode === "whisper" && mediaRecSupported) await startWhisperRecord(field, btn);
+          else if (webSpeechSupported) startWebSpeech(field, btn);
+          else if (mediaRecSupported) await startWhisperRecord(field, btn);
+          else throw new Error("Không hỗ trợ mic");
+        } catch (err) {
+          console.warn("[ielts-mic]", err);
+          btn.title = err?.message || "Không bật được mic";
+          clearSessionUi();
+        }
       });
     }
     wrap.appendChild(btn);
     return field;
   };
 
-  const micHintHtml = () =>
-    speechSupported
-      ? `<p class="ielts-mic-hint ielts-muted">Mic dùng Web Speech API (miễn phí) · Chrome/Edge · tiếng Anh (en-US). Bấm mic → nói → bấm lại để dừng.</p>`
-      : `<p class="ielts-mic-hint ielts-muted">Trình duyệt này không hỗ trợ Speech-to-Text. Mở bằng Chrome hoặc Edge để dùng mic.</p>`;
+  const micHintHtml = () => {
+    if (sttMode === "whisper" && sttProvider === "groq-browser") {
+      return `<p class="ielts-mic-hint ielts-muted">Mic kiểu DOL: thu âm → <strong>Groq Whisper (TEMP key trong browser)</strong>. Key đang lộ trên site — chỉ để test; sau chuyển Cloudflare Worker. Bấm mic → nói → bấm lại để dừng.</p>`;
+    }
+    if (sttMode === "whisper") {
+      return `<p class="ielts-mic-hint ielts-muted">Mic kiểu DOL: <strong>thu âm → Whisper</strong>. Bấm mic → nói → bấm lại để dừng. Provider: <code>${esc(sttProvider || "whisper")}</code></p>`;
+    }
+    if (webSpeechSupported) {
+      return `<p class="ielts-mic-hint ielts-muted">Đang dùng <strong>Web Speech</strong> (hay kén accent). Pages: cần Secret <code>GROQ_API_KEY</code> + redeploy. Local: <code>GROQ_API_KEY=... npm start</code> hoặc dán key vào <code>ielts-stt-config.js</code>.</p>`;
+    }
+    return `<p class="ielts-mic-hint ielts-muted">Trình duyệt không hỗ trợ mic STT. Dùng Chrome/Edge.</p>`;
+  };
+
+  const refreshMicHints = () => {
+    document.querySelectorAll(".ielts-mic-hint").forEach((el) => {
+      el.outerHTML = micHintHtml();
+    });
+    document.querySelectorAll(".ielts-mic-btn:not(.is-unsupported)").forEach((btn) => {
+      if (!btn.classList.contains("is-listening") && !btn.classList.contains("is-busy")) setBtnIdle(btn);
+    });
+  };
+
+  // Probe: TEMP browser Groq key → else Worker/Node /api/stt/status → else Web Speech
+  const probeStt = async () => {
+    if (browserGroqKey()) {
+      sttMode = "whisper";
+      sttProvider = "groq-browser";
+      refreshMicHints();
+      return;
+    }
+    try {
+      const r = await fetch(sttUrl("/api/stt/status"));
+      const data = await r.json();
+      if (data?.available) {
+        sttMode = "whisper";
+        sttProvider = data.provider || "whisper";
+      } else if (webSpeechSupported) sttMode = "webspeech";
+      else sttMode = "none";
+    } catch (_) {
+      sttMode = webSpeechSupported ? "webspeech" : "none";
+    }
+    refreshMicHints();
+  };
+  probeStt();
 
   /* —— Step 1 —— */
   const step1 = document.getElementById("ieltsStep1Body");

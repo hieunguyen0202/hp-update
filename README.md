@@ -33,6 +33,24 @@ Dev reload:
 npm run dev
 ```
 
+### IELTS mic (Whisper — dễ chịu accent hơn Web Speech)
+
+Browser Web Speech (Google) hay kén phát âm. Thu âm kiểu DOL → **Whisper** chuyển chữ.
+
+**Local**
+
+```bash
+export GROQ_API_KEY=gsk_...   # hoặc OPENAI_API_KEY
+npm start
+```
+
+**GitHub Pages (TEMP test)** — workflow inject `GROQ_API_KEY` vào JS công khai (lộ key).  
+Chỉ để test; xong thì rotate key + chuyển Cloudflare Worker.
+
+→ [`docs/ielts-stt-github-pages.md`](docs/ielts-stt-github-pages.md)
+
+Push `main` (đã có Secret `GROQ_API_KEY`) → Actions **Deploy GitHub Pages** → mic dùng Groq Whisper.
+
 
 ## Endpoints
 

@@ -1,0 +1,7 @@
+name = "ielts-stt"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# Bind GROQ_API_KEY via GitHub Actions:
+#   wrangler secret put GROQ_API_KEY
+# or deploy.yml: echo "$GROQ_API_KEY" | wrangler secret put GROQ_API_KEY
