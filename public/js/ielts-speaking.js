@@ -3,6 +3,14 @@
   if (!lesson) return;
 
   const storageKey = (part, id) => `ielts:${lesson.meta.slug}:${part}:${id}`;
+  const TAKE_LIMIT = 3;
+  const UK_VOICE = "en-GB-SoniaNeural";
+  const takesCache = new Map(); // qid -> [{ id, at, mime, blob, url }]
+  let takesDbPromise = null;
+  let ukAudio = null;
+  let ukAudioUrl = "";
+  let ukGuideOn = false;
+  const ukTtsCache = new Map();
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mediaRecSupported = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
   const webSpeechSupported = Boolean(SpeechRecognition);
@@ -231,9 +239,295 @@
     }
   };
 
+  const openTakesDb = () => {
+    if (takesDbPromise) return takesDbPromise;
+    takesDbPromise = new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("IndexedDB unavailable"));
+        return;
+      }
+      const req = indexedDB.open("ielts-speaking-takes", 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("takes")) db.createObjectStore("takes");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return takesDbPromise;
+  };
+
+  const idbGetTakes = async (qid) => {
+    try {
+      const db = await openTakesDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction("takes", "readonly");
+        const req = tx.objectStore("takes").get(`${lesson.meta.slug}:${qid}`);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_) {
+      return [];
+    }
+  };
+
+  const idbPutTakes = async (qid, rows) => {
+    try {
+      const db = await openTakesDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("takes", "readwrite");
+        tx.objectStore("takes").put(
+          rows.map((r) => ({ id: r.id, at: r.at, mime: r.mime, blob: r.blob })),
+          `${lesson.meta.slug}:${qid}`
+        );
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (err) {
+      console.warn("[ielts-takes]", err);
+    }
+  };
+
+  const revokeTakeUrls = (rows) => {
+    (rows || []).forEach((r) => {
+      if (!r?.url) return;
+      try {
+        URL.revokeObjectURL(r.url);
+      } catch (_) {}
+    });
+  };
+
+  const hydrateTakeRows = (rows) =>
+    (rows || [])
+      .filter((r) => r?.blob)
+      .slice(-TAKE_LIMIT)
+      .map((r) => ({
+        id: r.id || `t-${r.at || Date.now()}`,
+        at: r.at || Date.now(),
+        mime: r.mime || r.blob.type || "audio/webm",
+        blob: r.blob,
+        url: URL.createObjectURL(r.blob),
+      }));
+
+  const playUrlOnWrap = async (wrap, url, playBtn) => {
+    if (!wrap || !url) return;
+    if (wrap._ieltsAudioEl && !wrap._ieltsAudioEl.paused && wrap._ieltsAudioUrl === url) {
+      wrap._ieltsAudioEl.pause();
+      wrap._ieltsAudioEl.currentTime = 0;
+      playBtn?.classList.remove("is-playing");
+      return;
+    }
+    try {
+      wrap._ieltsAudioEl?.pause?.();
+    } catch (_) {}
+    wrap._ieltsAudioUrl = url;
+    const audio = new Audio(url);
+    wrap._ieltsAudioEl = audio;
+    playBtn?.classList.add("is-playing");
+    audio.onended = () => playBtn?.classList.remove("is-playing");
+    audio.onerror = () => playBtn?.classList.remove("is-playing");
+    try {
+      await audio.play();
+    } catch (_) {
+      playBtn?.classList.remove("is-playing");
+    }
+  };
+
+  const renderTakeList = (qid) => {
+    const box = document.querySelector(`[data-ex-takes="${qid}"]`);
+    if (!box) return;
+    const takes = takesCache.get(qid) || [];
+    const slots = Array.from({ length: TAKE_LIMIT }, (_, i) => {
+      const take = takes[i];
+      if (!take) {
+        return `<button type="button" class="ielts-take-btn is-empty" disabled>Lần ${i + 1}</button>`;
+      }
+      return `<span class="ielts-take-chip">
+        <button type="button" class="ielts-take-btn" data-take-play="${esc(qid)}" data-take-idx="${i}">Lần ${i + 1} ▶</button>
+        <button type="button" class="ielts-take-del" data-take-del="${esc(qid)}" data-take-idx="${i}" aria-label="Xóa lần ${i + 1}">×</button>
+      </span>`;
+    }).join("");
+    const note =
+      takes.length >= TAKE_LIMIT
+        ? "Đã đủ 3 bản — lần thu tiếp theo sẽ thay bản cũ nhất."
+        : `Đã lưu ${takes.length}/3 bản. Thu thêm để so sánh.`;
+    box.innerHTML = `<div class="ielts-take-row">${slots}</div><p class="ielts-muted ielts-take-note">${note}</p>`;
+  };
+
+  const loadExampleTakes = async (qid) => {
+    const rows = hydrateTakeRows(await idbGetTakes(qid));
+    revokeTakeUrls(takesCache.get(qid));
+    takesCache.set(qid, rows);
+    renderTakeList(qid);
+    const field = document.querySelector(`textarea[data-ex-practice="${qid}"]`);
+    const wrap = field?.closest?.(".ielts-mic-wrap");
+    const latest = rows[rows.length - 1];
+    if (wrap && latest) {
+      wrap._ieltsAudioUrl = latest.url;
+      const playBtn = wrap.querySelector(".ielts-play-btn");
+      if (playBtn) {
+        playBtn.disabled = false;
+        playBtn.classList.remove("is-empty");
+        playBtn.title = "Nghe lại bản ghi mới nhất";
+      }
+    }
+  };
+
+  const appendExampleTake = async (field, blob) => {
+    const qid = field?.dataset?.exPractice;
+    if (!qid || !blob) return;
+    const prev = takesCache.get(qid) || [];
+    let next = prev.slice();
+    if (next.length >= TAKE_LIMIT) {
+      const dropped = next.shift();
+      if (dropped?.url) {
+        try {
+          URL.revokeObjectURL(dropped.url);
+        } catch (_) {}
+      }
+    }
+    next.push({
+      id: `t-${Date.now()}`,
+      at: Date.now(),
+      mime: blob.type || "audio/webm",
+      blob,
+      url: URL.createObjectURL(blob),
+    });
+    takesCache.set(qid, next);
+    await idbPutTakes(qid, next);
+    renderTakeList(qid);
+    const wrap = field.closest?.(".ielts-mic-wrap");
+    if (wrap) {
+      wrap._ieltsAudioUrl = next[next.length - 1].url;
+      const playBtn = wrap.querySelector(".ielts-play-btn");
+      if (playBtn) {
+        playBtn.disabled = false;
+        playBtn.classList.remove("is-empty");
+        playBtn.title = "Nghe lại bản ghi mới nhất";
+      }
+    }
+  };
+
+  const deleteExampleTake = async (qid, idx) => {
+    const takes = (takesCache.get(qid) || []).slice();
+    const gone = takes.splice(idx, 1)[0];
+    if (gone?.url) {
+      try {
+        URL.revokeObjectURL(gone.url);
+      } catch (_) {}
+    }
+    takesCache.set(qid, takes);
+    await idbPutTakes(qid, takes);
+    renderTakeList(qid);
+    const field = document.querySelector(`textarea[data-ex-practice="${qid}"]`);
+    const wrap = field?.closest?.(".ielts-mic-wrap");
+    const latest = takes[takes.length - 1];
+    if (wrap) {
+      wrap._ieltsAudioUrl = latest?.url || "";
+      const playBtn = wrap.querySelector(".ielts-play-btn");
+      if (playBtn) {
+        playBtn.disabled = !latest;
+        playBtn.classList.toggle("is-empty", !latest);
+      }
+    }
+  };
+
+  const stopUkAudio = () => {
+    try {
+      ukAudio?.pause?.();
+    } catch (_) {}
+    ukAudio = null;
+    try {
+      window.speechSynthesis?.cancel?.();
+    } catch (_) {}
+  };
+
+  const speakUkBrowser = (text, slow) =>
+    new Promise((resolve) => {
+      if (!window.speechSynthesis) {
+        resolve(false);
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-GB";
+      u.rate = slow ? 0.78 : 0.95;
+      const voices = window.speechSynthesis.getVoices?.() || [];
+      const uk = voices.find((v) => /en-GB|en_GB|UK English|British/i.test(`${v.lang} ${v.name}`));
+      if (uk) u.voice = uk;
+      u.onend = () => resolve(true);
+      u.onerror = () => resolve(false);
+      window.speechSynthesis.speak(u);
+    });
+
+  const speakUk = async (text, { slow } = {}) => {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    stopUkAudio();
+    const rate = slow ? "-25%" : "+0%";
+    const cacheKey = `${rate}|${clean}`;
+    try {
+      let url = ukTtsCache.get(cacheKey);
+      if (!url) {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: clean, voice: UK_VOICE, rate }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok || !data.audio) throw new Error(data?.error || "TTS failed");
+        const bin = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
+        url = URL.createObjectURL(new Blob([bin], { type: data.mime || "audio/mpeg" }));
+        ukTtsCache.set(cacheKey, url);
+      }
+      ukAudioUrl = url;
+      ukAudio = new Audio(url);
+      await ukAudio.play();
+    } catch (err) {
+      console.warn("[ielts-uk-tts]", err);
+      await speakUkBrowser(clean, slow);
+    }
+  };
+
+  const wordAroundMark = (el) => {
+    let before = "";
+    let after = "";
+    let n = el.previousSibling;
+    while (n && n.nodeType === 3) {
+      const m = String(n.textContent || "").match(/[A-Za-z']+$/);
+      if (!m) break;
+      before = m[0] + before;
+      if (m[0].length < String(n.textContent || "").length) break;
+      n = n.previousSibling;
+    }
+    n = el.nextSibling;
+    while (n && n.nodeType === 3) {
+      const m = String(n.textContent || "").match(/^[A-Za-z']+/);
+      if (!m) break;
+      after += m[0];
+      if (m[0].length < String(n.textContent || "").length) break;
+      n = n.nextSibling;
+    }
+    return `${before}${el.textContent || ""}${after}`.trim();
+  };
+
+  const setUkGuide = (on) => {
+    ukGuideOn = Boolean(on);
+    document.getElementById("ieltsStep1Body")?.classList.toggle("is-uk-guide", ukGuideOn);
+    const btn = document.getElementById("btnUkGuide");
+    if (btn) {
+      btn.classList.toggle("primary", ukGuideOn);
+      btn.setAttribute("aria-pressed", ukGuideOn ? "true" : "false");
+      btn.textContent = ukGuideOn ? "Đang bật hướng dẫn UK" : "Hướng dẫn phát âm UK";
+    }
+  };
+
   const saveWrapRecording = (field, blob) => {
     const wrap = field?.closest?.(".ielts-mic-wrap");
     if (!wrap || !blob) return;
+    if (field?.dataset?.keepTakes === "1") {
+      appendExampleTake(field, blob);
+      return;
+    }
     revokeWrapAudio(wrap);
     wrap._ieltsAudioUrl = URL.createObjectURL(blob);
     const playBtn = wrap.querySelector(".ielts-play-btn");
@@ -447,9 +741,10 @@
     }
   };
 
-  const attachMic = (field, { tall, preferRecord } = {}) => {
+  const attachMic = (field, { tall, preferRecord, keepTakes } = {}) => {
     if (!field || field.dataset.micBound === "1") return field;
     field.dataset.micBound = "1";
+    if (keepTakes) field.dataset.keepTakes = "1";
     const wrap = document.createElement("div");
     wrap.className = tall ? "ielts-mic-wrap ielts-mic-wrap--tall" : "ielts-mic-wrap";
     field.parentNode.insertBefore(wrap, field);
@@ -512,8 +807,12 @@
           return;
         }
         try {
-          // New take replaces previous local preview
-          if (mediaRecSupported && (preferRecord || sttMode === "whisper" || !webSpeechSupported)) {
+          // New take replaces previous local preview, except example multi-take slots
+          if (
+            !keepTakes &&
+            mediaRecSupported &&
+            (preferRecord || sttMode === "whisper" || !webSpeechSupported)
+          ) {
             revokeWrapAudio(wrap);
           }
           if ((preferRecord || sttMode === "whisper") && mediaRecSupported) await startWhisperRecord(field, btn);
@@ -626,9 +925,11 @@
         <span><span class="ielts-ann-rise">↗</span> ngữ điệu lên · <span class="ielts-ann-fall">↘</span> xuống</span>
       </div>
       ${micHintHtml()}
+      <p class="ielts-muted ielts-uk-hint">Bật <strong>Hướng dẫn phát âm UK</strong> rồi click từ được highlight để nghe giọng Anh-Anh. Mỗi câu giữ tối đa 3 bản ghi.</p>
       <div class="ielts-actions">
         <button type="button" class="ielts-btn" id="btnExShowAll">Hiện tất cả câu trả lời</button>
         <button type="button" class="ielts-btn" id="btnExHideAll">Ẩn tất cả</button>
+        <button type="button" class="ielts-btn" id="btnUkGuide" aria-pressed="false">Hướng dẫn phát âm UK</button>
       </div>
       <div class="ielts-ex-list" id="ieltsExList">
         ${lesson.questions
@@ -653,9 +954,14 @@
                     : ""
                 }
                 ${tips ? `<ul class="ielts-ex-tips">${tips}</ul>` : ""}
+                <div class="ielts-ex-uk ielts-actions">
+                  <button type="button" class="ielts-btn" data-uk-play="${esc(q.id)}">Nghe mẫu giọng UK</button>
+                  <button type="button" class="ielts-btn" data-uk-slow="${esc(q.id)}">Nghe chậm UK</button>
+                </div>
                 <div class="ielts-ex-practice ielts-fields">
-                  <label>Luyện nói — thu âm rồi nghe lại</label>
-                  <textarea data-ex-practice="${esc(q.id)}" placeholder="Bấm mic → đọc theo highlight → bấm lại để dừng → bấm ▶ nghe lại">${esc(saved)}</textarea>
+                  <label>Luyện nói — lưu tối đa 3 bản ghi</label>
+                  <textarea data-ex-practice="${esc(q.id)}" placeholder="Bấm mic → đọc theo highlight → bấm lại để dừng. Mỗi câu giữ 3 lần thu.">${esc(saved)}</textarea>
+                  <div class="ielts-ex-takes" data-ex-takes="${esc(q.id)}"></div>
                 </div>
               </div>
             </article>`;
@@ -665,7 +971,11 @@
 
     const cards = () => step1.querySelectorAll(".ielts-ex-card");
     step1.querySelectorAll("textarea[data-ex-practice]").forEach((el) => {
-      attachMic(el, { tall: true, preferRecord: true });
+      attachMic(el, { tall: true, preferRecord: true, keepTakes: true });
+    });
+    lesson.questions.forEach((q) => {
+      renderTakeList(q.id);
+      loadExampleTakes(q.id);
     });
     step1.addEventListener("input", (e) => {
       const field = e.target.closest("textarea[data-ex-practice]");
@@ -682,8 +992,54 @@
       }
       if (e.target.closest("#btnExShowAll")) {
         cards().forEach((card) => setExampleOpen(card, true));
-      } else if (e.target.closest("#btnExHideAll")) {
+        return;
+      }
+      if (e.target.closest("#btnExHideAll")) {
         cards().forEach((card) => setExampleOpen(card, false));
+        return;
+      }
+      if (e.target.closest("#btnUkGuide")) {
+        setUkGuide(!ukGuideOn);
+        return;
+      }
+      const ukPlay = e.target.closest("[data-uk-play], [data-uk-slow]");
+      if (ukPlay) {
+        const qid = ukPlay.dataset.ukPlay || ukPlay.dataset.ukSlow;
+        const sample = (lesson.sampleAnswers || []).find((s) => s.qid === qid);
+        speakUk(sample?.plain || "", { slow: Boolean(ukPlay.dataset.ukSlow) });
+        return;
+      }
+      const takePlay = e.target.closest("[data-take-play]");
+      if (takePlay) {
+        const qid = takePlay.dataset.takePlay;
+        const idx = Number(takePlay.dataset.takeIdx);
+        const take = (takesCache.get(qid) || [])[idx];
+        const field = document.querySelector(`textarea[data-ex-practice="${qid}"]`);
+        const wrap = field?.closest?.(".ielts-mic-wrap");
+        playUrlOnWrap(wrap, take?.url, takePlay);
+        return;
+      }
+      const takeDel = e.target.closest("[data-take-del]");
+      if (takeDel) {
+        deleteExampleTake(takeDel.dataset.takeDel, Number(takeDel.dataset.takeIdx));
+        return;
+      }
+      if (!ukGuideOn) return;
+      const pron = e.target.closest(".ielts-ann-pron");
+      if (pron) {
+        speakUk(pron.querySelector(".ielts-ann-pron__word")?.textContent || pron.textContent);
+        return;
+      }
+      const stress = e.target.closest(".ielts-ann-stress");
+      if (stress) {
+        speakUk(wordAroundMark(stress));
+        return;
+      }
+      const marked = e.target.closest(".ielts-ex-marked");
+      if (marked) {
+        const qid = marked.closest(".ielts-ex-card")?.dataset?.qid;
+        const sample = (lesson.sampleAnswers || []).find((s) => s.qid === qid);
+        speakUk(sample?.plain || "");
       }
     });
   } else if (step1) {

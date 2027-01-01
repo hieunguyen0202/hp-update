@@ -1231,6 +1231,62 @@ a.ielts-path-node:hover {
 .ielts-ex-practice textarea {
   min-height: 88px;
 }
+.ielts-uk-hint {
+  margin: 0.35rem 0 0.6rem;
+  font-size: 0.84rem;
+}
+.ielts-ex-uk {
+  margin-top: 12px;
+}
+#ieltsStep1Body.is-uk-guide .ielts-ex-marked {
+  cursor: pointer;
+}
+#ieltsStep1Body.is-uk-guide .ielts-ann-pron,
+#ieltsStep1Body.is-uk-guide .ielts-ann-stress {
+  cursor: pointer;
+  outline: 1px dashed rgba(37, 99, 235, 0.45);
+  outline-offset: 1px;
+}
+.ielts-ex-takes {
+  margin-top: 8px;
+}
+.ielts-take-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ielts-take-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.ielts-take-btn,
+.ielts-take-del {
+  appearance: none;
+  border: 1px solid var(--dol-border-2);
+  background: #fff;
+  color: var(--dol-text-2);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-family: var(--dol-font);
+  cursor: pointer;
+}
+.ielts-take-btn.is-empty,
+.ielts-take-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ielts-take-del {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--dol-accent);
+}
+.ielts-take-note {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+}
 .ielts-ann-stress {
   background: #fff4cc;
   color: #9a3412;
