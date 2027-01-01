@@ -389,12 +389,17 @@
         // Local preview + optional Sheets/R2 persist when logged in
         saveWrapRecording(field, blob);
         persistRecordingIfLoggedIn(field, blob);
-        const text = await transcribeWhisper(blob);
-        if (text) appendSpeech(field, text);
-        else throw new Error("Không nhận được chữ — thử nói rõ hơn / gần mic hơn");
+        try {
+          const text = await transcribeWhisper(blob);
+          if (text) appendSpeech(field, text);
+          else btn.title = "Đã lưu bản ghi — chưa nhận được chữ, bấm ▶ để nghe lại";
+        } catch (sttErr) {
+          console.warn("[ielts-stt]", sttErr);
+          btn.title = "Đã lưu bản ghi — chuyển chữ thất bại, bấm ▶ để nghe lại";
+        }
       } catch (err) {
         console.warn("[ielts-stt]", err);
-        btn.title = err?.message || "Chuyển chữ thất bại";
+        btn.title = err?.message || "Thu âm thất bại";
         setTimeout(() => setBtnIdle(btn), 2200);
         activeSession = null;
         return;
@@ -442,7 +447,7 @@
     }
   };
 
-  const attachMic = (field, { tall } = {}) => {
+  const attachMic = (field, { tall, preferRecord } = {}) => {
     if (!field || field.dataset.micBound === "1") return field;
     field.dataset.micBound = "1";
     const wrap = document.createElement("div");
@@ -508,10 +513,10 @@
         }
         try {
           // New take replaces previous local preview
-          if (mediaRecSupported && (sttMode === "whisper" || !webSpeechSupported)) {
+          if (mediaRecSupported && (preferRecord || sttMode === "whisper" || !webSpeechSupported)) {
             revokeWrapAudio(wrap);
           }
-          if (sttMode === "whisper" && mediaRecSupported) await startWhisperRecord(field, btn);
+          if ((preferRecord || sttMode === "whisper") && mediaRecSupported) await startWhisperRecord(field, btn);
           else if (webSpeechSupported) startWebSpeech(field, btn);
           else if (mediaRecSupported) await startWhisperRecord(field, btn);
           else throw new Error("Không hỗ trợ mic");
@@ -620,6 +625,7 @@
         <span><span class="ielts-ann-pron"><span class="ielts-ann-pron__word">word</span><span class="ielts-ann-pron__ipa">/ipa/</span></span> phát âm</span>
         <span><span class="ielts-ann-rise">↗</span> ngữ điệu lên · <span class="ielts-ann-fall">↘</span> xuống</span>
       </div>
+      ${micHintHtml()}
       <div class="ielts-actions">
         <button type="button" class="ielts-btn" id="btnExShowAll">Hiện tất cả câu trả lời</button>
         <button type="button" class="ielts-btn" id="btnExHideAll">Ẩn tất cả</button>
@@ -629,6 +635,7 @@
           .map((q, i) => {
             const sample = samples.find((s) => s.qid === q.id) || samples[i] || {};
             const bodyId = `ieltsEx-${esc(q.id)}`;
+            const saved = localStorage.getItem(storageKey("ex", q.id)) || "";
             const tips = (sample.tipsVi || [])
               .map((t) => `<li>${esc(t)}</li>`)
               .join("");
@@ -646,6 +653,10 @@
                     : ""
                 }
                 ${tips ? `<ul class="ielts-ex-tips">${tips}</ul>` : ""}
+                <div class="ielts-ex-practice ielts-fields">
+                  <label>Luyện nói — thu âm rồi nghe lại</label>
+                  <textarea data-ex-practice="${esc(q.id)}" placeholder="Bấm mic → đọc theo highlight → bấm lại để dừng → bấm ▶ nghe lại">${esc(saved)}</textarea>
+                </div>
               </div>
             </article>`;
           })
@@ -653,6 +664,14 @@
       </div>`;
 
     const cards = () => step1.querySelectorAll(".ielts-ex-card");
+    step1.querySelectorAll("textarea[data-ex-practice]").forEach((el) => {
+      attachMic(el, { tall: true, preferRecord: true });
+    });
+    step1.addEventListener("input", (e) => {
+      const field = e.target.closest("textarea[data-ex-practice]");
+      if (!field) return;
+      localStorage.setItem(storageKey("ex", field.dataset.exPractice), field.value);
+    });
     step1.addEventListener("click", (e) => {
       const toggle = e.target.closest("[data-ex-toggle]");
       if (toggle) {

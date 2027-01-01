@@ -1225,6 +1225,12 @@ a.ielts-path-node:hover {
   font-size: 0.84rem;
   color: var(--dol-muted);
 }
+.ielts-ex-practice {
+  margin-top: 12px;
+}
+.ielts-ex-practice textarea {
+  min-height: 88px;
+}
 .ielts-ann-stress {
   background: #fff4cc;
   color: #9a3412;
