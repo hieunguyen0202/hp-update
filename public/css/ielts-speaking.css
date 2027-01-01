@@ -1159,3 +1159,110 @@ a.ielts-path-node:hover {
   font-size: 0.85rem;
   margin: 8px 0 0;
 }
+
+/* Step 1 — Example Answer (hidden until toggle) */
+.ielts-ann-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--dol-border);
+  border-radius: var(--dol-radius);
+  background: #fff;
+  font-size: 0.82rem;
+  color: var(--dol-muted);
+}
+.ielts-ex-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.ielts-ex-card {
+  padding: 12px 14px;
+  border: 1px solid var(--dol-border);
+  border-radius: var(--dol-radius);
+  background: #fff;
+}
+.ielts-ex-q {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.ielts-ex-q strong {
+  font-size: 0.95rem;
+  color: var(--dol-text);
+}
+.ielts-ex-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--dol-border-2);
+}
+.ielts-ex-body[hidden] {
+  display: none !important;
+}
+.ielts-ex-marked {
+  margin: 0;
+  line-height: 1.85;
+  font-size: 0.98rem;
+  color: var(--dol-text-2);
+}
+.ielts-ex-plain {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  color: var(--dol-muted-2);
+}
+.ielts-ex-plain .ielts-score-label {
+  display: block;
+  margin-bottom: 4px;
+}
+.ielts-ex-tips {
+  margin: 10px 0 0;
+  padding-left: 1.15rem;
+  font-size: 0.84rem;
+  color: var(--dol-muted);
+}
+.ielts-ann-stress {
+  background: #fff4cc;
+  color: #9a3412;
+  font-weight: 700;
+  padding: 0 2px;
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+.ielts-ann-pron {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0 1px;
+  padding: 0 4px 1px;
+  border-bottom: 2px solid #2563eb;
+  background: #eff6ff;
+  border-radius: 4px 4px 0 0;
+}
+.ielts-ann-pron__word {
+  font-weight: 600;
+  color: #1e3a8a;
+}
+.ielts-ann-pron__ipa {
+  font-size: 0.78em;
+  color: #1d4ed8;
+  font-weight: 500;
+}
+.ielts-ann-rise,
+.ielts-ann-fall {
+  display: inline-block;
+  margin: 0 3px;
+  font-weight: 700;
+  font-size: 0.95em;
+}
+.ielts-ann-rise {
+  color: #c2410c;
+}
+.ielts-ann-fall {
+  color: #0f766e;
+}

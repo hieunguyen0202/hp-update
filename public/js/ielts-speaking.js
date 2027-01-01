@@ -575,7 +575,99 @@
 
   /* —— Step 1 —— */
   const step1 = document.getElementById("ieltsStep1Body");
-  if (step1) {
+  const useExampleAnswers =
+    lesson.meta?.step1 === "examples" ||
+    (Array.isArray(lesson.sampleAnswers) && lesson.sampleAnswers.length > 0);
+
+  const renderAnnotatedAnswer = (src) => {
+    let html = esc(src);
+    html = html.replace(
+      /\{\{p:([^|}]+)\|([^|}]+)(?:\|([^}]+))?\}\}/g,
+      (_, word, ipa, tip) => {
+        const title = tip ? `${ipa} — ${tip}` : ipa;
+        return `<span class="ielts-ann-pron" title="${esc(title)}"><span class="ielts-ann-pron__word">${word}</span><span class="ielts-ann-pron__ipa">${ipa}</span></span>`;
+      }
+    );
+    html = html.replace(
+      /\{\{s:([^}]+)\}\}/g,
+      '<mark class="ielts-ann-stress" title="Nhấn âm / stress">$1</mark>'
+    );
+    html = html.replace(
+      /\{\{r\}\}/g,
+      '<span class="ielts-ann-rise" title="Ngữ điệu lên ↗">↗</span>'
+    );
+    html = html.replace(
+      /\{\{f\}\}/g,
+      '<span class="ielts-ann-fall" title="Ngữ điệu xuống ↘">↘</span>'
+    );
+    return html.replace(/\n/g, "<br>");
+  };
+
+  const setExampleOpen = (card, open) => {
+    const body = card.querySelector(".ielts-ex-body");
+    const btn = card.querySelector("[data-ex-toggle]");
+    if (!body || !btn) return;
+    body.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.textContent = open ? "Ẩn câu trả lời" : "Hiện câu trả lời";
+  };
+
+  if (step1 && useExampleAnswers) {
+    const samples = lesson.sampleAnswers || [];
+    step1.innerHTML = `
+      <div class="ielts-ann-legend" aria-label="Chú thích highlight">
+        <span><mark class="ielts-ann-stress">STRESS</mark> nhấn âm</span>
+        <span><span class="ielts-ann-pron"><span class="ielts-ann-pron__word">word</span><span class="ielts-ann-pron__ipa">/ipa/</span></span> phát âm</span>
+        <span><span class="ielts-ann-rise">↗</span> ngữ điệu lên · <span class="ielts-ann-fall">↘</span> xuống</span>
+      </div>
+      <div class="ielts-actions">
+        <button type="button" class="ielts-btn" id="btnExShowAll">Hiện tất cả câu trả lời</button>
+        <button type="button" class="ielts-btn" id="btnExHideAll">Ẩn tất cả</button>
+      </div>
+      <div class="ielts-ex-list" id="ieltsExList">
+        ${lesson.questions
+          .map((q, i) => {
+            const sample = samples.find((s) => s.qid === q.id) || samples[i] || {};
+            const bodyId = `ieltsEx-${esc(q.id)}`;
+            const tips = (sample.tipsVi || [])
+              .map((t) => `<li>${esc(t)}</li>`)
+              .join("");
+            return `
+            <article class="ielts-ex-card" data-qid="${esc(q.id)}">
+              <div class="ielts-ex-q">
+                <strong>${i + 1}. ${esc(q.text)}</strong>
+                <button type="button" class="ielts-btn" data-ex-toggle aria-expanded="false" aria-controls="${bodyId}">Hiện câu trả lời</button>
+              </div>
+              <div class="ielts-ex-body" id="${bodyId}" hidden>
+                <p class="ielts-ex-marked">${renderAnnotatedAnswer(sample.marked || sample.plain || "")}</p>
+                ${
+                  sample.plain
+                    ? `<p class="ielts-ex-plain"><span class="ielts-score-label">Bản thường</span>${esc(sample.plain)}</p>`
+                    : ""
+                }
+                ${tips ? `<ul class="ielts-ex-tips">${tips}</ul>` : ""}
+              </div>
+            </article>`;
+          })
+          .join("")}
+      </div>`;
+
+    const cards = () => step1.querySelectorAll(".ielts-ex-card");
+    step1.addEventListener("click", (e) => {
+      const toggle = e.target.closest("[data-ex-toggle]");
+      if (toggle) {
+        const card = toggle.closest(".ielts-ex-card");
+        const body = card?.querySelector(".ielts-ex-body");
+        setExampleOpen(card, Boolean(body?.hidden));
+        return;
+      }
+      if (e.target.closest("#btnExShowAll")) {
+        cards().forEach((card) => setExampleOpen(card, true));
+      } else if (e.target.closest("#btnExHideAll")) {
+        cards().forEach((card) => setExampleOpen(card, false));
+      }
+    });
+  } else if (step1) {
     step1.innerHTML = `
       <div style="overflow-x:auto">
         <table class="ielts-fw-table">

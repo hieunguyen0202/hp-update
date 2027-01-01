@@ -11,7 +11,8 @@ window.IELTS_LESSON = {
     sourceName: "DOL Tự Học",
     sourceUrl:
       "https://tuhoc.dolenglish.vn/blog/accommodation-bai-mau-sample-ielts-speaking-part-1",
-    updated: "2026-12-13",
+    updated: "2027-01-01",
+    step1: "examples",
   },
 
   questions: [
@@ -331,6 +332,117 @@ window.IELTS_LESSON = {
     { promptVi: "Sơn căn phòng màu xanh", answer: "paint our room blue" },
     { promptVi: "Thể hiện tính cách", answer: "show their personality" },
     { promptVi: "Đi mua sắm thả ga", answer: "went on a shopping spree" },
+  ],
+
+  sampleAnswers: [
+    {
+      qid: "q1",
+      plain:
+        "I'm currently living with my girlfriend. She moved in with me a few months ago. I have to say that she's a really good housemate - she keeps things clean and always follows the rules in the house.",
+      marked:
+        "I'm {{s:CUR}}rently {{s:LIV}}ing {{p:with|/wɪð/|ð: lưỡi chạm nhẹ răng trên}} my {{s:GIRL}}friend{{r}} She {{p:moved|/muvd/|past: /d/, đừng đọc /muvt/}} {{s:IN}} {{p:with|/wɪð/|ð}} me a few {{s:MONTHS}} a{{s:GO}}{{f}}\nI have to {{s:SAY}} {{p:that|/ðæt/|ð}} she's a {{s:REA}}lly good {{p:housemate|/ˈhaʊsmeɪt/|nhấn HOUSE}} — she {{s:KEEPS}} {{p:things|/θɪŋz/|/θ/ lưỡi giữa răng + ending /z/}} {{s:CLEAN}} and {{s:AL}}ways {{p:follows|/ˈfɑloʊz/|ending /z/}} {{p:the|/ðə/|ð}} {{p:rules|/rulz/|ending /z/, không nuốt}} in {{p:the|/ðə/|ð}} {{s:HOUSE}}{{f}}",
+      tipsVi: [
+        "Nhấn: CUR-rently, LIV-ing, GIRL-friend, MONTHS, KEEPS, CLEAN, RULES, HOUSE.",
+        "Phát âm: with /ð/, moved /d/, things /θ/ + /z/, follows / rules /z/.",
+        "Ngữ điệu: câu kể xuống ↘ ở cuối; lên nhẹ ↗ sau girlfriend vì còn ý tiếp.",
+      ],
+    },
+    {
+      qid: "q2",
+      plain:
+        "I'm currently living in a house. It's not a really spacious one but enough for me to live comfortably in. I don't think I'll be moving out of this place anytime soon.",
+      marked:
+        "I'm {{s:CUR}}rently {{s:LIV}}ing in a {{s:HOUSE}}{{f}}\nIt's {{s:NOT}} a {{s:REA}}lly {{p:spacious|/ˈspeɪʃəs/|/ʃ/ như she; nhấn SPEI}} one but e{{s:NOUGH}} for me to live {{p:comfortably|/ˈkʌmftəbli/|nhấn COM; /b/ rõ}} {{s:IN}}{{f}}\nI {{s:DON'T}} {{s:THINK}} I'll be {{s:MOV}}ing {{s:OUT}} of {{p:this|/ðɪs/|ð}} {{s:PLACE}} {{s:A}}nytime {{s:SOON}}{{f}}",
+      tipsVi: [
+        "Nhấn: HOUSE, NOT, SPEI-cious, NOUGH, MOV-ing OUT, PLACE, SOON.",
+        "Phát âm: spacious /ʃ/, comfortably nhấn âm đầu, this /ð/.",
+        "Ngữ điệu: mỗi câu kể kết bằng ↘; NOT nhấn rõ vì phủ định.",
+      ],
+    },
+    {
+      qid: "q3",
+      plain:
+        "Definitely. It's a great house and I can't see myself moving into a better one anytime soon. This is because house prices in Vietnam are going up too quickly for me to even dream of buying anything better!",
+      marked:
+        "{{p:Definitely|/ˈdefɪnətli/|nhấn DEF; /t/ nhẹ giữa}}{{f}}\nIt's a {{s:GREAT}} {{s:HOUSE}} and I {{s:CAN'T}} {{s:SEE}} my{{s:SELF}} {{s:MOV}}ing {{s:IN}}to a {{s:BET}}ter one {{s:A}}nytime {{s:SOON}}{{f}}\n{{p:This|/ðɪs/|ð}} is be{{s:CAUSE}} {{s:HOUSE}} {{p:prices|/ˈpraɪsɪz/|ending /ɪz/}} in {{p:Vietnam|/ˌvjetˈnɑm/|nhấn NAM}} are {{s:GO}}ing {{s:UP}} too {{s:QUICK}}ly for me to even {{s:DREAM}} of {{s:BUY}}ing {{s:A}}ny{{p:thing|/ˈeniθɪŋ/|/θ/}} {{s:BET}}ter{{f}}",
+      tipsVi: [
+        "Nhấn: DEF-initely, GREAT HOUSE, CAN'T, MOV-ing IN-to, BET-ter, HOUSE prices, VietNAM, QUICK-ly, DREAM, BUY-ing.",
+        "Phát âm: prices /ɪz/, this /ð/, thing /θ/, Vietnam nhấn âm cuối.",
+        "Ngữ điệu: Definitely xuống ↘ như câu trả lời chắc; cả bài kết ↘.",
+      ],
+    },
+    {
+      qid: "q4",
+      plain:
+        "My house is located in a small, narrow alleyway in District 10. It is a small neighbourhood so everyone knows each other quite well. I think it's a good environment and area to live in.",
+      marked:
+        "My {{s:HOUSE}} is {{s:LO}}cated in a {{s:SMALL}}, {{s:NAR}}row {{p:alleyway|/ˈæliˌweɪ/|nhấn AL; /æ/ không /e/}} in {{s:DIS}}trict {{s:TEN}}{{f}}\nIt is a {{s:SMALL}} {{p:neighbourhood|/ˈneɪbərˌhʊd/|nhấn NEI; /h/ rõ}} so {{s:EV}}eryone {{s:KNOWS}} each {{s:OTH}}er quite {{s:WELL}}{{f}}\nI {{s:THINK}} it's a good {{p:environment|/ɪnˈvaɪrənmənt/|nhấn VI; ending /t/}} and {{s:A}}rea to {{s:LIVE}} {{s:IN}}{{f}}",
+      tipsVi: [
+        "Nhấn: HOUSE, LO-cated, NAR-row, AL-leyway, Dis-trict TEN, NEI-ghbourhood, EV-eryone, LIVE IN.",
+        "Phát âm: alleyway /æ/, neighbourhood có /h/, environment kết /t/.",
+        "Ngữ điệu: 3 câu kể, mỗi câu xuống ↘ ở cuối.",
+      ],
+    },
+    {
+      qid: "q5",
+      plain:
+        "Not really. There are only 3 rooms in my house, including the living room, the kitchen, and the bedroom. I don't think having too many rooms in the house is necessary though - it usually means house maintenance is more difficult!",
+      marked:
+        "{{s:NOT}} {{s:REA}}lly{{f}}\n{{p:There|/ðer/|ð}} are {{s:ON}}ly {{s:THREE}} {{s:ROOMS}} in my {{s:HOUSE}}{{r}} in{{s:CLUD}}ing {{p:the|/ðə/|ð}} {{s:LIV}}ing room{{r}} {{p:the|/ðə/|ð}} {{s:KITCH}}en{{r}} and {{p:the|/ðə/|ð}} {{s:BED}}room{{f}}\nI {{s:DON'T}} {{s:THINK}} {{s:HAV}}ing too {{s:MA}}ny {{s:ROOMS}} in {{p:the|/ðə/|ð}} {{s:HOUSE}} is {{p:necessary|/ˈnesəˌseri/|nhấn NES}} {{p:though|/ðoʊ/|ð}} — it {{s:U}}sually means {{s:HOUSE}} {{p:maintenance|/ˈmeɪntənəns/|nhấn MAIN}} is more {{s:DIF}}ficult{{f}}",
+      tipsVi: [
+        "Nhấn: NOT REA-lly, THREE ROOMS, living ROOM, KITCHen, BEDroom, NES-essary, MAIN-tenance, DIF-ficult.",
+        "Phát âm: there / the / though = /ð/; necessary nhấn âm 1.",
+        "Ngữ điệu list: living room ↗ kitchen ↗ and bedroom ↘.",
+      ],
+    },
+    {
+      qid: "q6",
+      plain:
+        "It will definitely have to be the bedroom. The reason is that it is the room which best shows my personality. I painted the walls blue as it is my favourite colour, and I also have a lot of ornaments to decorate the room.",
+      marked:
+        "It will {{p:definitely|/ˈdefɪnətli/|nhấn DEF}} have to be {{p:the|/ðə/|ð}} {{s:BED}}room{{f}}\n{{p:The|/ðə/|ð}} {{s:REA}}son is {{p:that|/ðæt/|ð}} it is {{p:the|/ðə/|ð}} {{s:ROOM}} which {{s:BEST}} {{p:shows|/ʃoʊz/|/ʃ/ + ending /z/}} my {{p:personality|/ˌpɜrsəˈnæləti/|nhấn NAL}}{{f}}\nI {{s:PAINT}}ed {{p:the|/ðə/|ð}} {{s:WALLS}} {{s:BLUE}} as it is my {{p:favourite|/ˈfeɪvərɪt/|nhấn FAV}} {{s:COL}}our{{r}} and I {{s:AL}}so have a {{s:LOT}} of {{p:ornaments|/ˈɔrnəmənts/|nhấn OR; ending /s/}} to {{s:DEC}}orate {{p:the|/ðə/|ð}} {{s:ROOM}}{{f}}",
+      tipsVi: [
+        "Nhấn: BED-room, REA-son, per-so-NAL-ity, PAINT-ed, WALLS BLUE, FAV-ourite, OR-naments, DEC-orate.",
+        "Phát âm: shows /ʃ/ + /z/, favourite /ˈfeɪvərɪt/, ornaments /s/ vì sau /t/.",
+        "Ngữ điệu: blue ↗ vì còn mệnh đề and; cuối câu ↘.",
+      ],
+    },
+    {
+      qid: "q7",
+      plain:
+        "I like to keep things simple when it comes to decoration. I use some abstract paintings to add more charm and personality to the living room. As for the bedroom, I hang my wedding photos on the walls, along with some photos of my baby.",
+      marked:
+        "I {{s:LIKE}} to keep {{p:things|/θɪŋz/|/θ/ + /z/}} {{s:SIM}}ple when it {{s:COMES}} to {{p:decoration|/ˌdekəˈreɪʃən/|nhấn RA; /ʃ/}}{{f}}\nI {{s:USE}} some {{p:abstract|/ˈæbstrækt/|nhấn AB; /æ/}} {{s:PAINT}}ings to {{s:ADD}} more {{s:CHARM}} and {{p:personality|/ˌpɜrsəˈnæləti/|nhấn NAL}} to {{p:the|/ðə/|ð}} {{s:LIV}}ing room{{f}}\nAs for {{p:the|/ðə/|ð}} {{s:BED}}room{{r}} I {{s:HANG}} my {{s:WED}}ding {{s:PHO}}tos on {{p:the|/ðə/|ð}} {{s:WALLS}}{{r}} a{{s:LONG}} {{p:with|/wɪð/|ð}} some {{s:PHO}}tos of my {{s:BA}}by{{f}}",
+      tipsVi: [
+        "Nhấn: LIKE, SIM-ple, deco-RA-tion, AB-stract, PAINT-ings, CHARM, BED-room, HANG, WED-ding PHOTOS, WALLS, BA-by.",
+        "Phát âm: things /θ/, decoration /ʃ/, abstract /æ/, with /ð/.",
+        "Ngữ điệu: bedroom ↗ và walls ↗ vì câu còn tiếp; baby ↘.",
+      ],
+    },
+    {
+      qid: "q8",
+      plain:
+        "I quite like the minimalist style so I try not to clutter my room with a lot of furniture. In fact, I only have the basics: for my bedroom, I only have a bed, a closet and a small lamp. I feel like having less furniture can help save a lot of space.",
+      marked:
+        "I {{s:QUITE}} {{s:LIKE}} {{p:the|/ðə/|ð}} {{p:minimalist|/ˈmɪnɪməlɪst/|nhấn MIN}} {{s:STYLE}} so I {{s:TRY}} {{s:NOT}} to {{p:clutter|/ˈklʌtər/|nhấn CLUT}} my {{s:ROOM}} {{p:with|/wɪð/|ð}} a {{s:LOT}} of {{p:furniture|/ˈfɜrnɪʧər/|nhấn FUR; /ʧ/}}{{f}}\nIn {{s:FACT}}{{r}} I {{s:ON}}ly have {{p:the|/ðə/|ð}} {{s:BA}}sics{{r}} for my {{s:BED}}room{{r}} I {{s:ON}}ly have a {{s:BED}}{{r}} a {{s:CLOS}}et and a {{s:SMALL}} {{s:LAMP}}{{f}}\nI {{s:FEEL}} like {{s:HAV}}ing {{s:LESS}} {{p:furniture|/ˈfɜrnɪʧər/|nhấn FUR}} can help {{s:SAVE}} a {{s:LOT}} of {{s:SPACE}}{{f}}",
+      tipsVi: [
+        "Nhấn: QUITE LIKE, MIN-imalist, CLUT-ter, FUR-niture, BA-sics, BED, CLOSet, SMALL LAMP, SAVE SPACE.",
+        "Phát âm: furniture /ˈfɜrnɪʧər/, clutter nhấn âm 1, with /ð/.",
+        "Ngữ điệu list: bed ↗ closet ↗ and a small lamp ↘.",
+      ],
+    },
+    {
+      qid: "q9",
+      plain:
+        "My house is located in the center of the city so there are quite a lot of facilities. To be more specific, there is a park within a km of my place, and a supermarket just opposite the street. Unfortunately, there's no shopping mall in the area so I have to travel quite a long way if I need to go on a shopping spree.",
+      marked:
+        "My {{s:HOUSE}} is {{s:LO}}cated in {{p:the|/ðə/|ð}} {{s:CEN}}ter of {{p:the|/ðə/|ð}} {{s:CIT}}y so {{p:there|/ðer/|ð}} are {{s:QUITE}} a {{s:LOT}} of {{p:facilities|/fəˈsɪlətiz/|nhấn SIL; ending /z/}}{{f}}\nTo be more spe{{s:CIF}}ic{{r}} {{p:there|/ðer/|ð}} is a {{s:PARK}} wi{{s:THIN}} a {{s:KM}} of my {{s:PLACE}}{{r}} and a {{p:supermarket|/ˈsupərˌmɑrkɪt/|nhấn SU}} just {{s:OP}}posite {{p:the|/ðə/|ð}} {{s:STREET}}{{f}}\n{{p:Unfortunately|/ʌnˈfɔrʧənətli/|nhấn FOR}}{{r}} {{p:there's|/ðerz/|ð + /z/}} {{s:NO}} {{s:SHOP}}ping mall in {{p:the|/ðə/|ð}} {{s:A}}rea so I have to {{s:TRAV}}el quite a {{s:LONG}} {{s:WAY}} if I need to go on a {{s:SHOP}}ping {{p:spree|/spri/|/spr/ nối, không tách}}{{f}}",
+      tipsVi: [
+        "Nhấn: CEN-ter, fa-CIL-ities, PARK, super-MAR-ket (nhấn SU), OP-posite STREET, un-FOR-tunately, TRAV-el, shopping SPREE.",
+        "Phát âm: facilities /z/, supermarket nhấn âm 1, spree /spr/ một cụm.",
+        "Ngữ điệu: specific ↗, place ↗ vì còn supermarket; Unfortunately ↗ rồi giải thích ↘.",
+      ],
+    },
   ],
 
   pronunciation: [
