@@ -13,6 +13,21 @@ window.IELTS_LESSON = {
       "https://tuhoc.dolenglish.vn/blog/accommodation-bai-mau-sample-ielts-speaking-part-1",
     updated: "2027-01-01",
     step1: "examples",
+    usAccentUrl: "https://www.youtube.com/watch?v=hssDaafb2wM",
+  },
+
+  usAccent: {
+    sourceName: "Interactive English — Copy My American Accent",
+    sourceUrl: "https://www.youtube.com/watch?v=hssDaafb2wM",
+    tipsVi: [
+      "Reductions: to /tə/, for /fər/, and /ən/ — không nhấn các từ chức năng này.",
+      "Flap T: T giữa 2 nguyên âm nghe như D mềm — better /ˈbedər/, clutter /ˈklʌdər/.",
+      "American R: lưỡi kéo về sau, môi hơi tròn — currently, girlfriend, furniture, there.",
+      "Stress-timing: nhấn từ nội dung theo nhịp; nuốt nhẹ a / ə, of / əv, to / tə.",
+      "Linking: nối phụ âm cuối + nguyên âm đầu — moved‿in, months‿ago, out‿of, in‿a.",
+      "Intonation: câu kể xuống ↘; ngắt nhẹ sau Definitely / Unfortunately rồi nhấn ý chính.",
+      "Shadowing: nghe mẫu US rồi nói cùng lúc, giữ flap T, linking và nhịp như video.",
+    ],
   },
 
   questions: [
@@ -346,6 +361,13 @@ window.IELTS_LESSON = {
         "Phát âm: with /ð/, moved /d/, things /θ/ + /z/, follows / rules /z/.",
         "Ngữ điệu: câu kể xuống ↘ ở cuối; lên nhẹ ↗ sau girlfriend vì còn ý tiếp.",
       ],
+      markedUs:
+        "I'm {{s:CUR}}rently {{s:LIV}}ing {{k:with‿my}} {{p:girlfriend|/ˈɡɝlfrend/|American R: lưỡi kéo sau}}{{r}} She {{k:moved‿in}} {{p:with|/wɪð/|ð}} me {{k:a‿few}} {{s:MONTHS}} {{k:a‿GO}}{{f}}\nI have {{p:to|/tə/|reduction: không nhấn, schwa}} {{s:SAY}} {{p:that|/ðət/|that yếu}} she's {{k:a‿really}} good {{p:housemate|/ˈhaʊsmeɪt/|nhấn HOUSE}} — she {{s:KEEPS}} {{p:things|/θɪŋz/|/θ/ + /z/}} {{s:CLEAN}} {{p:and|/ən/|and → n, bỏ /d/}} {{s:AL}}ways {{p:follows|/ˈfɑloʊz/|ending /z/}} {{p:the|/ðə/|ð}} {{p:rules|/rulz/|American R + /z/}} {{k:in‿the}} {{s:HOUSE}}{{f}}",
+      tipsUs: [
+        "US: currently /ˈkɜrəntli/, girlfriend /ˈɡɝl/ — American R rõ.",
+        "Reductions: to /tə/, and /ən/, a /ə/. Linking: moved‿in, months‿ago, with‿my.",
+        "Nhịp: nhấn CUR-rently, GIRL-friend, MONTHS, KEEPS, CLEAN, RULES, HOUSE.",
+      ],
     },
     {
       qid: "q2",
@@ -357,6 +379,13 @@ window.IELTS_LESSON = {
         "Nhấn: HOUSE, NOT, SPEI-cious, NOUGH, MOV-ing OUT, PLACE, SOON.",
         "Phát âm: spacious /ʃ/, comfortably nhấn âm đầu, this /ð/.",
         "Ngữ điệu: mỗi câu kể kết bằng ↘; NOT nhấn rõ vì phủ định.",
+      ],
+      markedUs:
+        "I'm {{s:CUR}}rently {{s:LIV}}ing {{k:in‿a}} {{s:HOUSE}}{{f}}\nIt's {{s:NOT}} {{k:a‿REA}}lly {{p:spacious|/ˈspeɪʃəs/|/ʃ/}} one {{p:but|/bət/|but yếu}} e{{s:NOUGH}} {{p:for|/fər/|for → fur, không nhấn}} me {{p:to|/tə/|schwa}} live {{p:comfortably|/ˈkʌmfərtəbli/|American R}} {{s:IN}}{{f}}\nI {{s:DON'T}} {{s:THINK}} I'll be {{s:MOV}}ing {{k:out‿of}} {{p:this|/ðɪs/|ð}} {{s:PLACE}} {{s:A}}nytime {{s:SOON}}{{f}}",
+      tipsUs: [
+        "US: comfortably /ˈkʌmfərtəbli/ — R Mỹ ở âm giữa.",
+        "Reductions: for /fər/, to /tə/, but /bət/. Linking: in‿a, out‿of.",
+        "Stress-timing: HOUSE, NOT, NOUGH, PLACE, SOON; từ chức năng nói nhẹ.",
       ],
     },
     {
@@ -370,6 +399,13 @@ window.IELTS_LESSON = {
         "Phát âm: prices /ɪz/, this /ð/, thing /θ/, Vietnam nhấn âm cuối.",
         "Ngữ điệu: Definitely xuống ↘ như câu trả lời chắc; cả bài kết ↘.",
       ],
+      markedUs:
+        "{{p:Definitely|/ˈdefɪnətli/|ngắt nhẹ sau từ này}}{{f}}\nIt's {{k:a‿GREAT}} {{s:HOUSE}} {{p:and|/ən/|and → n}} I {{s:CAN'T}} {{s:SEE}} my{{s:SELF}} {{s:MOV}}ing {{s:IN}}{{p:to|/tə/|schwa}} a {{p:better|/ˈbedər/|flap T: T giữa 2 nguyên âm → D mềm}} one {{s:A}}nytime {{s:SOON}}{{f}}\n{{p:This|/ðɪs/|ð}} is be{{s:CAUSE}} {{s:HOUSE}} {{p:prices|/ˈpraɪsɪz/|/ɪz/}} {{k:in‿Viet}}{{p:nam|/ˌvjetˈnɑm/|nhấn NAM}} are {{k:going‿UP}} too {{s:QUICK}}ly {{p:for|/fər/|fur}} me {{p:to|/tə/|schwa}} even {{s:DREAM}} {{k:of‿BUY}}ing {{s:A}}ny{{p:thing|/ˈeniθɪŋ/|/θ/}} {{p:better|/ˈbedər/|flap T + American R}}{{f}}",
+      tipsUs: [
+        "Flap T: better /ˈbedər/ — lưỡi đập nhẹ, nghe gần D, không bật /t/ cứng.",
+        "Linking: going‿up, of‿buying, a‿better. Reductions: and /ən/, to /tə/, for /fər/.",
+        "Dynamic: ngắt sau Definitely, rồi nhấn GREAT HOUSE và BET-ter.",
+      ],
     },
     {
       qid: "q4",
@@ -381,6 +417,13 @@ window.IELTS_LESSON = {
         "Nhấn: HOUSE, LO-cated, NAR-row, AL-leyway, Dis-trict TEN, NEI-ghbourhood, EV-eryone, LIVE IN.",
         "Phát âm: alleyway /æ/, neighbourhood có /h/, environment kết /t/.",
         "Ngữ điệu: 3 câu kể, mỗi câu xuống ↘ ở cuối.",
+      ],
+      markedUs:
+        "My {{s:HOUSE}} is {{s:LO}}cated {{k:in‿a}} {{s:SMALL}}, {{s:NAR}}row {{p:alleyway|/ˈæliˌweɪ/|nhấn AL}} {{k:in‿District}} {{s:TEN}}{{f}}\nIt is {{k:a‿SMALL}} {{p:neighborhood|/ˈneɪbərhʊd/|American R ở -bor-}} so {{s:EV}}eryone {{s:KNOWS}} each {{s:OTH}}er quite {{s:WELL}}{{f}}\nI {{s:THINK}} it's {{k:a‿good}} {{p:environment|/ɪnˈvaɪrənmənt/|American R + ending /t/}} {{p:and|/ən/|and → n}} {{p:area|/ˈeriə/|American R}} {{p:to|/tə/|schwa}} {{s:LIVE}} {{s:IN}}{{f}}",
+      tipsUs: [
+        "US R: neighborhood /ˈneɪbər-/, environment /ˈvaɪrən-/, area /ˈeriə/.",
+        "Linking: in‿a, in‿District, a‿small. Reductions: and /ən/, to /tə/.",
+        "Câu kể: cuối câu xuống ↘; giữ nhịp SMALL, NAR-row, TEN, WELL, LIVE IN.",
       ],
     },
     {
@@ -394,6 +437,13 @@ window.IELTS_LESSON = {
         "Phát âm: there / the / though = /ð/; necessary nhấn âm 1.",
         "Ngữ điệu list: living room ↗ kitchen ↗ and bedroom ↘.",
       ],
+      markedUs:
+        "{{s:NOT}} {{s:REA}}lly{{f}}\n{{p:There|/ðer/|American R}} are {{s:ON}}ly {{s:THREE}} {{s:ROOMS}} {{k:in‿my}} {{s:HOUSE}}{{r}} in{{s:CLUD}}ing {{p:the|/ðə/|ð}} {{s:LIV}}ing room{{r}} {{p:the|/ðə/|ð}} {{s:KITCH}}en{{r}} {{p:and|/ən/|and → n}} {{p:the|/ðə/|ð}} {{s:BED}}room{{f}}\nI {{s:DON'T}} {{s:THINK}} {{s:HAV}}ing too {{s:MA}}ny {{s:ROOMS}} {{k:in‿the}} {{s:HOUSE}} is {{p:necessary|/ˈnesəˌseri/|nhấn NES}} {{p:though|/ðoʊ/|ð}} — it {{s:U}}sually means {{s:HOUSE}} {{p:maintenance|/ˈmeɪntənəns/|nhấn MAIN}} is more {{s:DIF}}ficult{{f}}",
+      tipsUs: [
+        "US: there /ðer/ có American R; though /ðoʊ/.",
+        "Reductions: and /ən/ trong list. Linking: in‿my, in‿the.",
+        "List: living room ↗ kitchen ↗ and bedroom ↘ — giữ nhịp, không nhấn and.",
+      ],
     },
     {
       qid: "q6",
@@ -405,6 +455,13 @@ window.IELTS_LESSON = {
         "Nhấn: BED-room, REA-son, per-so-NAL-ity, PAINT-ed, WALLS BLUE, FAV-ourite, OR-naments, DEC-orate.",
         "Phát âm: shows /ʃ/ + /z/, favourite /ˈfeɪvərɪt/, ornaments /s/ vì sau /t/.",
         "Ngữ điệu: blue ↗ vì còn mệnh đề and; cuối câu ↘.",
+      ],
+      markedUs:
+        "It will {{p:definitely|/ˈdefɪnətli/|nhấn DEF}} have {{p:to|/tə/|schwa}} be {{p:the|/ðə/|ð}} {{s:BED}}room{{f}}\n{{p:The|/ðə/|ð}} {{s:REA}}son is {{p:that|/ðət/|that yếu}} it is {{p:the|/ðə/|ð}} {{s:ROOM}} which {{s:BEST}} {{p:shows|/ʃoʊz/|/ʃ/ + /z/}} my {{p:personality|/ˌpɜrsəˈnæləti/|American R}}{{f}}\nI {{s:PAINT}}ed {{p:the|/ðə/|ð}} {{s:WALLS}} {{s:BLUE}} as it is my {{p:favourite|/ˈfeɪvərɪt/|American R; US nói favorite}} {{s:COL}}our{{r}} {{p:and|/ən/|and → n}} I {{s:AL}}so have {{k:a‿LOT}} {{k:of‿}}{{p:ornaments|/ˈɔrnəmənts/|American R + ending /s/}} {{p:to|/tə/|schwa}} {{s:DEC}}orate {{p:the|/ðə/|ð}} {{s:ROOM}}{{f}}",
+      tipsUs: [
+        "US R: personality /ˈpɜrsə-/, favourite /ˈfeɪvərɪt/, ornaments /ˈɔrnə-/.",
+        "Reductions: to /tə/, that /ðət/, and /ən/. Linking: a‿lot, of‿ornaments.",
+        "blue ↗ vì còn and; ROOM cuối ↘.",
       ],
     },
     {
@@ -418,6 +475,13 @@ window.IELTS_LESSON = {
         "Phát âm: things /θ/, decoration /ʃ/, abstract /æ/, with /ð/.",
         "Ngữ điệu: bedroom ↗ và walls ↗ vì câu còn tiếp; baby ↘.",
       ],
+      markedUs:
+        "I {{s:LIKE}} {{p:to|/tə/|schwa}} keep {{p:things|/θɪŋz/|/θ/ + /z/}} {{s:SIM}}ple when it {{s:COMES}} {{p:to|/tə/|schwa}} {{p:decoration|/ˌdekəˈreɪʃən/|nhấn RA}}{{f}}\nI {{s:USE}} some {{p:abstract|/ˈæbstrækt/|nhấn AB}} {{s:PAINT}}ings {{p:to|/tə/|schwa}} {{s:ADD}} more {{s:CHARM}} {{p:and|/ən/|and → n}} {{p:personality|/ˌpɜrsəˈnæləti/|American R}} {{p:to|/tə/|schwa}} {{p:the|/ðə/|ð}} {{s:LIV}}ing room{{f}}\nAs {{p:for|/fər/|fur}} {{p:the|/ðə/|ð}} {{s:BED}}room{{r}} I {{s:HANG}} my {{s:WED}}ding {{s:PHO}}tos {{k:on‿the}} {{s:WALLS}}{{r}} a{{s:LONG}} {{p:with|/wɪð/|ð}} some {{s:PHO}}tos {{k:of‿my}} {{s:BA}}by{{f}}",
+      tipsUs: [
+        "Reductions: to /tə/ lặp lại nhiều — nói rất nhẹ, không /tuː/.",
+        "US: personality /ˈpɜrsə-/. Linking: on‿the, of‿my. for /fər/.",
+        "bedroom ↗, walls ↗ vì câu còn tiếp; baby ↘.",
+      ],
     },
     {
       qid: "q8",
@@ -430,6 +494,13 @@ window.IELTS_LESSON = {
         "Phát âm: furniture /ˈfɜrnɪʧər/, clutter nhấn âm 1, with /ð/.",
         "Ngữ điệu list: bed ↗ closet ↗ and a small lamp ↘.",
       ],
+      markedUs:
+        "I {{s:QUITE}} {{s:LIKE}} {{p:the|/ðə/|ð}} {{p:minimalist|/ˈmɪnɪməlɪst/|nhấn MIN}} {{s:STYLE}} so I {{s:TRY}} {{s:NOT}} {{p:to|/tə/|schwa}} {{p:clutter|/ˈklʌdər/|flap T + American R}} my {{s:ROOM}} {{p:with|/wɪð/|ð}} {{k:a‿LOT}} {{k:of‿furniture}} {{p:furniture|/ˈfɜrnɪtʃər/|American R}}{{f}}\n{{k:In‿FACT}}{{r}} I {{s:ON}}ly have {{p:the|/ðə/|ð}} {{s:BA}}sics{{r}} {{p:for|/fər/|fur}} my {{s:BED}}room{{r}} I {{s:ON}}ly have {{k:a‿BED}}{{r}} {{k:a‿CLOS}}et {{p:and|/ən/|and → n}} {{k:a‿SMALL}} {{s:LAMP}}{{f}}\nI {{s:FEEL}} like {{s:HAV}}ing {{s:LESS}} {{p:furniture|/ˈfɜrnɪtʃər/|American R}} can help {{s:SAVE}} {{k:a‿LOT}} {{k:of‿SPACE}}{{f}}",
+      tipsUs: [
+        "Flap T: clutter /ˈklʌdər/ — T trước -er nghe như D mềm.",
+        "US R: furniture /ˈfɜrnɪtʃər/. Reductions: to /tə/, for /fər/, and /ən/.",
+        "List: bed ↗ closet ↗ and a small lamp ↘. Linking: of‿furniture, of‿space.",
+      ],
     },
     {
       qid: "q9",
@@ -441,6 +512,13 @@ window.IELTS_LESSON = {
         "Nhấn: CEN-ter, fa-CIL-ities, PARK, super-MAR-ket (nhấn SU), OP-posite STREET, un-FOR-tunately, TRAV-el, shopping SPREE.",
         "Phát âm: facilities /z/, supermarket nhấn âm 1, spree /spr/ một cụm.",
         "Ngữ điệu: specific ↗, place ↗ vì còn supermarket; Unfortunately ↗ rồi giải thích ↘.",
+      ],
+      markedUs:
+        "My {{s:HOUSE}} is {{s:LO}}cated {{k:in‿the}} {{p:center|/ˈsentər/|American R}} {{k:of‿the}} {{s:CIT}}y so {{p:there|/ðer/|American R}} are {{s:QUITE}} {{k:a‿LOT}} {{k:of‿facilities}} {{p:facilities|/fəˈsɪlətiz/|nhấn SIL + /z/}}{{f}}\n{{p:To|/tə/|schwa}} be more spe{{s:CIF}}ic{{r}} {{p:there|/ðer/|American R}} is {{k:a‿PARK}} wi{{s:THIN}} {{k:a‿KM}} {{k:of‿my}} {{s:PLACE}}{{r}} {{p:and|/ən/|and → n}} {{k:a‿supermarket}} {{p:supermarket|/ˈsupərˌmɑrkɪt/|American R; nhấn SU}} just {{s:OP}}posite {{p:the|/ðə/|ð}} {{s:STREET}}{{f}}\n{{p:Unfortunately|/ʌnˈfɔrtʃənətli/|ngắt nhẹ; American R}}{{r}} {{p:there's|/ðerz/|American R + /z/}} {{s:NO}} {{s:SHOP}}ping mall {{k:in‿the}} {{s:A}}rea so I have {{p:to|/tə/|schwa}} {{s:TRAV}}el quite {{k:a‿LONG}} {{s:WAY}} if I need {{p:to|/tə/|schwa}} go {{k:on‿a}} {{s:SHOP}}ping {{p:spree|/spri/|/spr/ một cụm}}{{f}}",
+      tipsUs: [
+        "US R: center /ˈsentər/, there /ðer/, supermarket /ˈsupər-/, Unfortunately /ˈfɔrtʃə-/.",
+        "Linking: in‿the, of‿the, of‿facilities, a‿park, on‿a. Reductions: to /tə/, and /ən/.",
+        "Dynamic: specific ↗, Unfortunately ↗ rồi giải thích ↘ — đổi tốc độ, đừng đọc đều một giọng.",
       ],
     },
   ],

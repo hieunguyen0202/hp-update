@@ -1238,7 +1238,8 @@ a.ielts-path-node:hover {
 .ielts-ex-uk {
   margin-top: 12px;
 }
-#ieltsStep1Body.is-uk-guide .ielts-ex-marked {
+#ieltsStep1Body.is-uk-guide .ielts-ex-marked,
+#ieltsStep1Body.is-us-guide .ielts-ex-marked {
   cursor: pointer;
 }
 #ieltsStep1Body.is-uk-guide .ielts-ann-pron,
@@ -1246,6 +1247,31 @@ a.ielts-path-node:hover {
   cursor: pointer;
   outline: 1px dashed rgba(37, 99, 235, 0.45);
   outline-offset: 1px;
+}
+#ieltsStep1Body.is-us-guide .ielts-ann-pron,
+#ieltsStep1Body.is-us-guide .ielts-ann-stress,
+#ieltsStep1Body.is-us-guide .ielts-ann-link {
+  cursor: pointer;
+  outline: 1px dashed rgba(185, 28, 28, 0.5);
+  outline-offset: 1px;
+}
+.ielts-us-panel {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--dol-border);
+  border-radius: var(--dol-radius);
+  background: #fff7f7;
+}
+.ielts-us-panel[hidden] {
+  display: none !important;
+}
+.ielts-us-source {
+  margin: 4px 0 8px;
+  font-size: 0.82rem;
+}
+.ielts-ann-link {
+  border-bottom: 2px solid #b91c1c;
+  padding: 0 1px;
 }
 .ielts-ex-takes {
   margin-top: 8px;

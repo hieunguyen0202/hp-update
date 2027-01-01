@@ -5,11 +5,13 @@
   const storageKey = (part, id) => `ielts:${lesson.meta.slug}:${part}:${id}`;
   const TAKE_LIMIT = 3;
   const UK_VOICE = "en-GB-SoniaNeural";
+  const US_VOICE = "en-US-AriaNeural";
   const takesCache = new Map(); // qid -> [{ id, at, mime, blob, url }]
   let takesDbPromise = null;
   let ukAudio = null;
   let ukAudioUrl = "";
   let ukGuideOn = false;
+  let usGuideOn = false;
   const ukTtsCache = new Map();
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mediaRecSupported = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
@@ -442,36 +444,43 @@
     } catch (_) {}
   };
 
-  const speakUkBrowser = (text, slow) =>
+  const speakAccentBrowser = (text, slow, accent) =>
     new Promise((resolve) => {
       if (!window.speechSynthesis) {
         resolve(false);
         return;
       }
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-GB";
+      const isUs = accent === "us";
+      u.lang = isUs ? "en-US" : "en-GB";
       u.rate = slow ? 0.78 : 0.95;
       const voices = window.speechSynthesis.getVoices?.() || [];
-      const uk = voices.find((v) => /en-GB|en_GB|UK English|British/i.test(`${v.lang} ${v.name}`));
-      if (uk) u.voice = uk;
+      const match = voices.find((v) =>
+        isUs
+          ? /en-US|en_US|US English|American/i.test(`${v.lang} ${v.name}`)
+          : /en-GB|en_GB|UK English|British/i.test(`${v.lang} ${v.name}`)
+      );
+      if (match) u.voice = match;
       u.onend = () => resolve(true);
       u.onerror = () => resolve(false);
       window.speechSynthesis.speak(u);
     });
 
-  const speakUk = async (text, { slow } = {}) => {
+  const speakAccent = async (text, { slow, accent } = {}) => {
     const clean = String(text || "").trim();
     if (!clean) return;
+    const isUs = accent === "us";
     stopUkAudio();
     const rate = slow ? "-25%" : "+0%";
-    const cacheKey = `${rate}|${clean}`;
+    const voice = isUs ? US_VOICE : UK_VOICE;
+    const cacheKey = `${voice}|${rate}|${clean}`;
     try {
       let url = ukTtsCache.get(cacheKey);
       if (!url) {
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean, voice: UK_VOICE, rate }),
+          body: JSON.stringify({ text: clean, voice, rate }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data?.ok || !data.audio) throw new Error(data?.error || "TTS failed");
@@ -483,10 +492,13 @@
       ukAudio = new Audio(url);
       await ukAudio.play();
     } catch (err) {
-      console.warn("[ielts-uk-tts]", err);
-      await speakUkBrowser(clean, slow);
+      console.warn(isUs ? "[ielts-us-tts]" : "[ielts-uk-tts]", err);
+      await speakAccentBrowser(clean, slow, isUs ? "us" : "uk");
     }
   };
+
+  const speakUk = (text, opts) => speakAccent(text, { ...opts, accent: "uk" });
+  const speakUs = (text, opts) => speakAccent(text, { ...opts, accent: "us" });
 
   const wordAroundMark = (el) => {
     let before = "";
@@ -519,6 +531,38 @@
       btn.setAttribute("aria-pressed", ukGuideOn ? "true" : "false");
       btn.textContent = ukGuideOn ? "Đang bật hướng dẫn UK" : "Hướng dẫn phát âm UK";
     }
+  };
+
+  const findSample = (qid) => (lesson.sampleAnswers || []).find((s) => s.qid === qid);
+
+  const renderTips = (tips) =>
+    (tips || []).map((t) => `<li>${esc(t)}</li>`).join("");
+
+  const refreshExampleGuides = () => {
+    const samples = lesson.sampleAnswers || [];
+    document.querySelectorAll(".ielts-ex-card").forEach((card, i) => {
+      const qid = card.dataset.qid;
+      const sample = samples.find((s) => s.qid === qid) || samples[i] || {};
+      const marked = card.querySelector(".ielts-ex-marked");
+      const tips = card.querySelector(".ielts-ex-tips");
+      const src = usGuideOn ? sample.markedUs || sample.marked || sample.plain || "" : sample.marked || sample.plain || "";
+      if (marked) marked.innerHTML = renderAnnotatedAnswer(src);
+      if (tips) tips.innerHTML = renderTips(usGuideOn ? sample.tipsUs || sample.tipsVi : sample.tipsVi);
+    });
+    const panel = document.getElementById("ieltsUsPanel");
+    if (panel) panel.hidden = !usGuideOn;
+  };
+
+  const setUsGuide = (on) => {
+    usGuideOn = Boolean(on);
+    document.getElementById("ieltsStep1Body")?.classList.toggle("is-us-guide", usGuideOn);
+    const btn = document.getElementById("btnUsGuide");
+    if (btn) {
+      btn.classList.toggle("primary", usGuideOn);
+      btn.setAttribute("aria-pressed", usGuideOn ? "true" : "false");
+      btn.textContent = usGuideOn ? "Đang bật hướng dẫn US" : "Hướng dẫn phát âm US";
+    }
+    refreshExampleGuides();
   };
 
   const saveWrapRecording = (field, blob) => {
@@ -893,6 +937,10 @@
       }
     );
     html = html.replace(
+      /\{\{k:([^}]+)\}\}/g,
+      '<span class="ielts-ann-link" title="Linking — nối âm">$1</span>'
+    );
+    html = html.replace(
       /\{\{s:([^}]+)\}\}/g,
       '<mark class="ielts-ann-stress" title="Nhấn âm / stress">$1</mark>'
     );
@@ -925,11 +973,21 @@
         <span><span class="ielts-ann-rise">↗</span> ngữ điệu lên · <span class="ielts-ann-fall">↘</span> xuống</span>
       </div>
       ${micHintHtml()}
-      <p class="ielts-muted ielts-uk-hint">Bật <strong>Hướng dẫn phát âm UK</strong> rồi click từ được highlight để nghe giọng Anh-Anh. Mỗi câu giữ tối đa 3 bản ghi.</p>
+      <p class="ielts-muted ielts-uk-hint">Bật <strong>Hướng dẫn phát âm UK</strong> hoặc <strong>US</strong> rồi click từ được highlight để nghe. Mỗi câu giữ tối đa 3 bản ghi.</p>
       <div class="ielts-actions">
         <button type="button" class="ielts-btn" id="btnExShowAll">Hiện tất cả câu trả lời</button>
         <button type="button" class="ielts-btn" id="btnExHideAll">Ẩn tất cả</button>
         <button type="button" class="ielts-btn" id="btnUkGuide" aria-pressed="false">Hướng dẫn phát âm UK</button>
+        <button type="button" class="ielts-btn" id="btnUsGuide" aria-pressed="false">Hướng dẫn phát âm US</button>
+      </div>
+      <div class="ielts-us-panel" id="ieltsUsPanel" hidden>
+        <p class="ielts-score-label">Mẹo American accent</p>
+        <p class="ielts-muted ielts-us-source">Theo <a href="${esc(lesson.usAccent?.sourceUrl || lesson.meta?.usAccentUrl || "https://www.youtube.com/watch?v=hssDaafb2wM")}" target="_blank" rel="noopener">${esc(lesson.usAccent?.sourceName || "Copy My American Accent")}</a> — reductions, flap T, American R, stress-timing, linking, intonation.</p>
+        <ul class="ielts-ex-tips">
+          ${(lesson.usAccent?.tipsVi || [])
+            .map((t) => `<li>${esc(t)}</li>`)
+            .join("")}
+        </ul>
       </div>
       <div class="ielts-ex-list" id="ieltsExList">
         ${lesson.questions
@@ -957,6 +1015,8 @@
                 <div class="ielts-ex-uk ielts-actions">
                   <button type="button" class="ielts-btn" data-uk-play="${esc(q.id)}">Nghe mẫu giọng UK</button>
                   <button type="button" class="ielts-btn" data-uk-slow="${esc(q.id)}">Nghe chậm UK</button>
+                  <button type="button" class="ielts-btn" data-us-play="${esc(q.id)}">Nghe mẫu giọng US</button>
+                  <button type="button" class="ielts-btn" data-us-slow="${esc(q.id)}">Nghe chậm US</button>
                 </div>
                 <div class="ielts-ex-practice ielts-fields">
                   <label>Luyện nói — lưu tối đa 3 bản ghi</label>
@@ -999,14 +1059,30 @@
         return;
       }
       if (e.target.closest("#btnUkGuide")) {
-        setUkGuide(!ukGuideOn);
+        const next = !ukGuideOn;
+        if (next) setUsGuide(false);
+        setUkGuide(next);
+        refreshExampleGuides();
+        return;
+      }
+      if (e.target.closest("#btnUsGuide")) {
+        const next = !usGuideOn;
+        if (next) setUkGuide(false);
+        setUsGuide(next);
         return;
       }
       const ukPlay = e.target.closest("[data-uk-play], [data-uk-slow]");
       if (ukPlay) {
         const qid = ukPlay.dataset.ukPlay || ukPlay.dataset.ukSlow;
-        const sample = (lesson.sampleAnswers || []).find((s) => s.qid === qid);
+        const sample = findSample(qid);
         speakUk(sample?.plain || "", { slow: Boolean(ukPlay.dataset.ukSlow) });
+        return;
+      }
+      const usPlay = e.target.closest("[data-us-play], [data-us-slow]");
+      if (usPlay) {
+        const qid = usPlay.dataset.usPlay || usPlay.dataset.usSlow;
+        const sample = findSample(qid);
+        speakUs(sample?.plain || "", { slow: Boolean(usPlay.dataset.usSlow) });
         return;
       }
       const takePlay = e.target.closest("[data-take-play]");
@@ -1024,22 +1100,28 @@
         deleteExampleTake(takeDel.dataset.takeDel, Number(takeDel.dataset.takeIdx));
         return;
       }
-      if (!ukGuideOn) return;
+      if (!ukGuideOn && !usGuideOn) return;
+      const speakGuide = usGuideOn ? speakUs : speakUk;
       const pron = e.target.closest(".ielts-ann-pron");
       if (pron) {
-        speakUk(pron.querySelector(".ielts-ann-pron__word")?.textContent || pron.textContent);
+        speakGuide(pron.querySelector(".ielts-ann-pron__word")?.textContent || pron.textContent);
+        return;
+      }
+      const link = e.target.closest(".ielts-ann-link");
+      if (link) {
+        speakGuide(String(link.textContent || "").replace(/‿/g, " "));
         return;
       }
       const stress = e.target.closest(".ielts-ann-stress");
       if (stress) {
-        speakUk(wordAroundMark(stress));
+        speakGuide(wordAroundMark(stress));
         return;
       }
       const marked = e.target.closest(".ielts-ex-marked");
       if (marked) {
         const qid = marked.closest(".ielts-ex-card")?.dataset?.qid;
-        const sample = (lesson.sampleAnswers || []).find((s) => s.qid === qid);
-        speakUk(sample?.plain || "");
+        const sample = findSample(qid);
+        speakGuide(sample?.plain || "");
       }
     });
   } else if (step1) {
